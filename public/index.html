@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nutri Fruitips — Eat Healthy • Live Happy</title>
+  <link rel="icon" href="/logo.jpg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --nf-green: #134632;
+      --nf-green-dark: #0D3324;
+      --nf-cream: #F6EFE3;
+      --nf-cream-soft: #FBF8F2;
+      --nf-amber: #D97706;
+    }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--nf-cream-soft); color: #18231D; }
+    .font-brand { font-family: 'Playfair Display', Georgia, serif; }
+    .nf-green { background-color: var(--nf-green); }
+    .nf-green-text { color: var(--nf-green); }
+    .day-cell { transition: transform .12s ease; }
+    .day-cell:hover { transform: translateY(-1px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Announcement Bar -->
+  <div class="nf-green text-amber-100 text-xs py-2 px-4 text-center tracking-wide">
+    <span>30-Day Monthly Nutrition Pass — Save 10% on every item with live daily tracking!</span>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-[#FBF8F2]/95 backdrop-blur border-b border-[#E5DAC8]">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="#menu" class="flex items-center gap-3">
+        <img src="/logo.jpg" alt="Nutri Fruitips Logo" class="w-11 h-11 rounded-full object-cover border border-[#D8CBB5] shadow-sm" />
+        <div>
+          <div class="font-brand text-xl font-bold nf-green-text leading-tight">Nutri Fruitips</div>
+          <div class="text-[10px] tracking-[0.2em] uppercase text-[#566A5E]">Eat Healthy • Live Happy</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[#2A3B31]">
+        <button data-nav="menu" class="nav-btn hover:text-[#134632]">Menu</button>
+        <button data-nav="tracker" class="nav-btn hover:text-[#134632]">30-Day Tracker</button>
+        <button data-nav="account" class="nav-btn hover:text-[#134632]">My Account</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="mobileTrackBtn" class="md:hidden text-xs px-2.5 py-1.5 rounded-lg border border-[#D6C8B0] font-medium text-[#134632]">Tracker</button>
+        <button id="cartOpenBtn" class="relative nf-green hover:bg-[#0D3324] text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm">
+          <span>Cart</span>
+          <span id="cartCount" class="bg-amber-400 text-[#0D3324] text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+    <!-- Hero Section -->
+    <section id="heroSection" class="bg-[#F6EFE3] border-b border-[#E5DAC8]">
+      <div class="max-w-6xl mx-auto px-4 py-10 md:py-14 grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-white/80 border border-[#DFD2BC] px-3 py-1 rounded-full text-xs font-semibold nf-green-text mb-4">
+            <span>Fresh Ingredients • Since 2026</span>
+          </div>
+          <h1 class="font-brand text-3xl md:text-5xl font-bold nf-green-text leading-tight">
+            Fuel Your Day Naturally.
+          </h1>
+          <p class="mt-3 text-[#46594E] text-sm md:text-base max-w-lg leading-relaxed">
+            High-protein PB sandwiches, oats bowls, fresh shakes, craft coffee &amp; detox drinks. Order a single serving or subscribe to a <strong>30-Day Monthly Plan (10% OFF)</strong> with live daily tracking updated by our stall.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="#menu" class="nf-green hover:bg-[#0D3324] text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm">Explore Menu</a>
+            <button id="heroTrackerBtn" class="bg-white hover:bg-[#F1E8D9] nf-green-text border border-[#CBBBA0] px-5 py-2.5 rounded-xl text-sm font-semibold">Check 30-Day Tracker</button>
+          </div>
+          <div class="mt-6 flex flex-wrap gap-4 text-xs text-[#4C5F53]">
+            <span class="bg-white/70 px-3 py-1.5 rounded-lg border border-[#E4D8C5]">Pay at Stall or Online UPI QR</span>
+            <span class="bg-white/70 px-3 py-1.5 rounded-lg border border-[#E4D8C5]">30 Counts • Save 10% Monthly</span>
+          </div>
+        </div>
+        <div class="flex justify-center">
+          <div class="bg-[#F0E6D8] p-3 rounded-3xl border border-[#DFD1BA] shadow-md max-w-md w-full overflow-hidden">
+            <img src="/wordmark.jpg" alt="Nutri Fruitips Eat Healthy Live Happy" class="w-full h-auto rounded-2xl object-cover" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Tabs (Mobile-friendly switcher) -->
+    <div class="max-w-6xl mx-auto px-4 pt-6">
+      <div class="inline-flex bg-[#EFE7D8] p-1 rounded-xl border border-[#DFD2BC] text-sm">
+        <button data-tab="menu" class="tab-btn px-4 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm">Menu &amp; Plans</button>
+        <button data-tab="tracker" class="tab-btn px-4 py-2 rounded-lg font-medium text-[#46594E]">30-Day Tracker</button>
+        <button data-tab="account" class="tab-btn px-4 py-2 rounded-lg font-medium text-[#46594E]">My Account</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: MENU -->
+    <section id="view-menu" class="max-w-6xl mx-auto px-4 py-6">
+      <div id="menu" class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div id="categoryPills" class="flex flex-wrap gap-2"></div>
+        <div class="relative w-full md:w-64">
+          <input id="searchInput" type="search" placeholder="Search sandwiches, oats, shakes..." class="w-full pl-3.5 pr-3 py-2 text-sm rounded-xl border border-[#D8CBB5] bg-white focus:outline-none focus:ring-2 focus:ring-[#134632]" />
+        </div>
+      </div>
+
+      <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="menuLoading" class="text-center py-12 text-sm text-[#5A6C61]">Loading fresh menu...</div>
+    </section>
+
+    <!-- TAB 2: TRACK ORDER & 30-DAY SUBSCRIPTION TRACKER -->
+    <section id="view-tracker" class="hidden max-w-4xl mx-auto px-4 py-6">
+      <div class="bg-white rounded-2xl border border-[#E2D6C3] p-6 shadow-sm">
+        <h2 class="font-brand text-2xl font-bold nf-green-text">Track Order &amp; 30-Day Subscription</h2>
+        <p class="text-sm text-[#53665A] mt-1">Enter your registered 10-digit mobile number (and optional Order/Subscription Ref) to view live payment QR or your 30-day meal tracker.</p>
+        <form id="trackForm" class="mt-4 grid sm:grid-cols-3 gap-3">
+          <input id="trackMobile" type="tel" maxlength="10" required placeholder="10-digit Mobile Number *" class="px-3.5 py-2.5 rounded-xl border border-[#D8CBB5] text-sm" />
+          <input id="trackRef" type="text" placeholder="Ref (e.g. NF... or NFS... optional)" class="px-3.5 py-2.5 rounded-xl border border-[#D8CBB5] text-sm uppercase" />
+          <button type="submit" class="nf-green hover:bg-[#0D3324] text-white font-semibold rounded-xl px-4 py-2.5 text-sm">Check Status</button>
+        </form>
+        <div id="trackError" class="hidden mt-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2"></div>
+        <div id="trackResults" class="mt-6 space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CUSTOMER ACCOUNT -->
+    <section id="view-account" class="hidden max-w-4xl mx-auto px-4 py-6">
+      <div id="authBox" class="bg-white rounded-2xl border border-[#E2D6C3] p-6 shadow-sm max-w-md mx-auto">
+        <div class="flex gap-2 mb-4 bg-[#F4ECE0] p-1 rounded-xl text-sm">
+          <button id="showLoginBtn" class="flex-1 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm">Log In</button>
+          <button id="showRegBtn" class="flex-1 py-2 rounded-lg font-medium text-[#53665A]">Register</button>
+        </div>
+        <form id="authForm" class="space-y-3">
+          <div id="regNameWrap" class="hidden">
+            <label class="text-xs font-medium text-[#46594E]">Full Name</label>
+            <input id="authName" type="text" placeholder="Your full name" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-[#D8CBB5] text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-[#46594E]">Mobile Number</label>
+            <input id="authMobile" type="tel" maxlength="10" required placeholder="10-digit mobile" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-[#D8CBB5] text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-[#46594E]">Password</label>
+            <input id="authPass" type="password" required minlength="6" placeholder="Min 6 characters" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-[#D8CBB5] text-sm" />
+          </div>
+          <div id="authErr" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></div>
+          <button type="submit" id="authSubmitBtn" class="w-full nf-green hover:bg-[#0D3324] text-white font-semibold py-2.5 rounded-xl text-sm">Log In</button>
+        </form>
+      </div>
+
+      <div id="profileBox" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-[#E2D6C3] p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-[#5A6C61]">Signed In</div>
+            <div id="profileName" class="font-brand text-2xl font-bold nf-green-text"></div>
+            <div id="profileMobile" class="text-sm text-[#4C5F53]"></div>
+          </div>
+          <button id="logoutBtn" class="px-4 py-2 rounded-xl border border-[#D8CBB5] text-sm font-medium hover:bg-[#F6EFE3]">Log Out</button>
+        </div>
+
+        <div>
+          <h3 class="font-brand text-xl font-bold nf-green-text mb-3">My 30-Day Monthly Subscriptions</h3>
+          <div id="mySubsList" class="space-y-4"></div>
+        </div>
+
+        <div>
+          <h3 class="font-brand text-xl font-bold nf-green-text mb-3">Recent Orders</h3>
+          <div id="myOrdersList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#134632] text-[#E9DFCE] mt-12">
+    <div class="max-w-6xl mx-auto px-4 py-8 grid md:grid-cols-3 gap-6 text-sm">
+      <div>
+        <div class="flex items-center gap-3">
+          <img src="/logo.jpg" alt="Nutri Fruitips" class="w-10 h-10 rounded-full object-cover border border-white/20" />
+          <div>
+            <div class="font-brand text-lg font-bold text-white">Nutri Fruitips</div>
+            <div class="text-xs text-amber-200/90">EAT HEALTHY • LIVE HAPPY</div>
+          </div>
+        </div>
+        <p class="mt-3 text-xs text-[#C7D8CE] leading-relaxed">Fresh Ingredients • Nutritious &amp; Wholesome • Healthy Choice Always.</p>
+      </div>
+      <div>
+        <div class="font-semibold text-white mb-2">Contact &amp; Stall Orders</div>
+        <div id="footerPhones" class="space-y-1 text-xs text-[#D5E3DA]">
+          <div>Call / WhatsApp: 8209440195, 9057202503</div>
+          <div>Instagram: @nutri_fruitips_</div>
+        </div>
+      </div>
+      <div>
+        <div class="font-semibold text-white mb-2">Quick Links</div>
+        <div class="flex flex-col gap-1.5 text-xs text-[#D5E3DA]">
+          <button data-nav="menu" class="text-left hover:text-white">Menu &amp; Monthly Plans</button>
+          <button data-nav="tracker" class="text-left hover:text-white">30-Day Subscription Tracker</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart & Checkout Drawer -->
+  <div id="cartOverlay" class="hidden fixed inset-0 z-50 bg-black/45 flex justify-end">
+    <div class="bg-[#FBF8F2] w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-[#E5DAC8] flex items-center justify-between bg-white">
+        <h3 class="font-brand text-xl font-bold nf-green-text">Your Order</h3>
+        <button id="cartCloseBtn" class="px-2.5 py-1 rounded-lg text-sm border border-[#D8CBB5] hover:bg-[#F4ECE0]">Close</button>
+      </div>
+      <div id="cartBody" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+      <div id="cartFooter" class="p-4 border-t border-[#E5DAC8] bg-white"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 nf-green text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+<script>
+const state = {
+  products: [],
+  store: { online_upi_enabled: false, phones: ['8209440195', '9057202503'], instagram: '@nutri_fruitips_' },
+  category: 'All',
+  search: '',
+  planByProduct: {}, // { [id]: 'single' | 'monthly' }
+  cart: [], // [{ id, plan, qty }]
+  token: null,
+  user: null,
+  authMode: 'login',
+  lastOrder: null
+};
+
+try {
+  state.cart = JSON.parse(localStorage.getItem('nf_cart') || '[]');
+  state.token = localStorage.getItem('nf_token') || null;
+} catch {}
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+
+function saveCart() {
+  try { localStorage.setItem('nf_cart', JSON.stringify(state.cart)); } catch {}
+  $('cartCount').textContent = state.cart.reduce((s, x) => s + x.qty, 0);
+}
+
+function calcSub(price, days = 30, pct = 10) {
+  const gross = price * days;
+  const discount = Math.round(gross * pct / 100);
+  return { days, pct, gross, discount, net: gross - discount };
+}
+
+function switchTab(tab) {
+  ['menu', 'tracker', 'account'].forEach(t => {
+    $('view-' + t).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const active = btn.dataset.tab === tab;
+    btn.className = active
+      ? 'tab-btn px-4 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm'
+      : 'tab-btn px-4 py-2 rounded-lg font-medium text-[#46594E]';
+  });
+  if (tab === 'account' && state.token) loadProfile();
+}
+
+async function api(path, body) {
+  const r = await fetch('/.netlify/functions/' + path, body ? {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body)
+  } : undefined);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+
+function renderCategories() {
+  const cats = ['All', ...new Set(state.products.map(p => p.category))];
+  $('categoryPills').innerHTML = cats.map(c => `
+    <button data-cat="${c}" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+      state.category === c
+        ? 'nf-green text-white border-[#134632]'
+        : 'bg-white text-[#2F4236] border-[#D8CBB5] hover:bg-[#F3EBD9]'
+    }">${c}</button>
+  `).join('');
+  document.querySelectorAll('.cat-pill').forEach(b => b.addEventListener('click', () => {
+    state.category = b.dataset.cat;
+    renderCategories();
+    renderProducts();
+  }));
+}
+
+function renderProducts() {
+  const q = state.search.trim().toLowerCase();
+  const list = state.products.filter(p => {
+    if (state.category !== 'All' && p.category !== state.category) return false;
+    if (q && !(p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if (!list.length) {
+    $('productGrid').innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[#5A6C61]">No menu items match your search.</div>`;
+    return;
+  }
+
+  $('productGrid').innerHTML = list.map(p => {
+    const plan = state.planByProduct[p.id] || 'single';
+    const sub = calcSub(p.price, p.sub_days || 30, p.sub_discount_pct ?? 10);
+    const img = p.images && p.images[0];
+    const specs = Object.entries(p.specs || {}).map(([k, v]) =>
+      `<span class="text-[11px] bg-[#F4ECE0] text-[#354A3E] px-2 py-0.5 rounded-md font-medium">${k}: ${v}</span>`
+    ).join('');
+
+    return `
+      <div class="bg-white rounded-2xl border border-[#E4D8C4] overflow-hidden shadow-sm flex flex-col">
+        <!-- Image Slot (Blank clean frame until Admin uploads photo) -->
+        <div class="relative aspect-[16/10] bg-[#F6EFE3] border-b border-[#EAE0CF] flex items-center justify-center overflow-hidden">
+          ${img
+            ? `<img src="${img}" alt="${p.name}" class="w-full h-full object-cover" />`
+            : `<div class="text-center px-4">
+                 <div class="w-12 h-12 mx-auto rounded-full bg-white/80 border border-[#DFD2BC] flex items-center justify-center nf-green-text font-brand font-bold text-lg">NF</div>
+                 <div class="mt-2 text-[11px] font-medium text-[#6C7F73]">Photo coming soon</div>
+               </div>`
+          }
+          <span class="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-wider font-bold bg-white/95 nf-green-text px-2.5 py-1 rounded-full border border-[#DFD2BC]">${p.category}</span>
+          ${p.bestseller ? `<span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-amber-500 text-white px-2.5 py-1 rounded-full">Bestseller</span>` : ''}
+        </div>
+
+        <div class="p-4 flex-1 flex flex-col">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-brand text-lg font-bold nf-green-text leading-snug">${p.name}</h3>
+            <div class="text-right shrink-0">
+              <div class="text-lg font-bold nf-green-text">${fmt(plan === 'monthly' ? sub.net : p.price)}</div>
+              ${plan === 'monthly' ? `<div class="text-[11px] text-[#7A8A80] line-through">${fmt(sub.gross)}</div>` : `<div class="text-[11px] text-[#6A7B71]">per serving</div>`}
+            </div>
+          </div>
+          ${p.description ? `<p class="mt-1.5 text-xs text-[#54675C] leading-relaxed">${p.description}</p>` : ''}
+          ${specs ? `<div class="mt-2.5 flex flex-wrap gap-1.5">${specs}</div>` : ''}
+
+          <!-- Single vs Monthly 30-Day Subscription Toggle -->
+          ${p.sub_enabled !== false ? `
+            <div class="mt-4 bg-[#F7F1E7] p-1 rounded-xl border border-[#E6DAC6] grid grid-cols-2 gap-1 text-xs">
+              <button data-plan-id="${p.id}" data-plan="single" class="plan-toggle py-1.5 rounded-lg font-semibold ${plan === 'single' ? 'bg-white nf-green-text shadow-sm' : 'text-[#54675C]'}">
+                Single • ${fmt(p.price)}
+              </button>
+              <button data-plan-id="${p.id}" data-plan="monthly" class="plan-toggle py-1.5 rounded-lg font-semibold ${plan === 'monthly' ? 'nf-green text-white shadow-sm' : 'text-[#54675C]'}">
+                ${sub.days}-Day • ${sub.pct}% OFF
+              </button>
+            </div>
+            ${plan === 'monthly' ? `
+              <div class="mt-2 text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-3 py-2">
+                <strong>30-Day Pass:</strong> ${sub.days} × ${fmt(p.price)} = ${fmt(sub.gross)} − ${sub.pct}% = <strong>${fmt(sub.net)}/-</strong> (Save ${fmt(sub.discount)} + live 30-day tracker!)
+              </div>
+            ` : ''}
+          ` : ''}
+
+          <div class="mt-auto pt-4">
+            <button data-add-id="${p.id}" class="add-cart-btn w-full nf-green hover:bg-[#0D3324] text-white font-semibold py-2.5 rounded-xl text-sm transition">
+              ${plan === 'monthly' ? `Subscribe (${sub.days} Days) — ${fmt(sub.net)}` : `Add to Cart — ${fmt(p.price)}`}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.querySelectorAll('.plan-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.planByProduct[btn.dataset.planId] = btn.dataset.plan;
+      renderProducts();
+    });
+  });
+
+  document.querySelectorAll('.add-cart-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.addId;
+      const plan = state.planByProduct[id] || 'single';
+      const ex = state.cart.find(x => x.id === id && x.plan === plan);
+      if (ex) ex.qty = Math.min(30, ex.qty + 1);
+      else state.cart.push({ id, plan, qty: 1 });
+      saveCart();
+      showToast(plan === 'monthly' ? 'Added 30-Day Monthly Plan to cart!' : 'Added to cart!');
+    });
+  });
+}
+
+function renderCartDrawer() {
+  const body = $('cartBody');
+  const footer = $('cartFooter');
+
+  if (state.lastOrder) {
+    const o = state.lastOrder;
+    body.innerHTML = `
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Order Placed Successfully</div>
+        <div class="font-brand text-2xl font-bold nf-green-text mt-1">Ref: ${o.ref}</div>
+        <div class="text-xs text-[#3C5044] mt-1">Total: <strong>${fmt(o.total)}</strong> • Method: <strong>${o.payment_method === 'online' ? 'Online UPI' : 'Pay at Stall'}</strong></div>
+      </div>
+
+      ${o.subscriptions && o.subscriptions.length ? `
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 space-y-1.5">
+          <div class="font-bold text-sm">30-Day Subscription Tracker Created!</div>
+          ${o.subscriptions.map(s => `<div>• <strong>${s.product_name}</strong> — Pass ID: <span class="font-mono font-bold">${s.ref}</span> (${s.total_days} Days)</div>`).join('')}
+          <div class="pt-1 text-amber-900">Your daily servings will be marked by the Nutri Fruitips Admin Panel. Track anytime in the <strong>30-Day Tracker</strong> tab!</div>
+        </div>
+      ` : ''}
+
+      ${o.pay ? `
+        <div class="bg-white border border-[#E2D6C3] rounded-2xl p-4 text-center space-y-3">
+          <div class="font-semibold text-sm nf-green-text">Scan UPI QR to Pay ${fmt(o.pay.amount)}</div>
+          <div class="inline-block p-2 bg-white border border-[#E4D8C4] rounded-xl">${o.pay.qr}</div>
+          <div class="text-xs text-[#54675C]">UPI ID: <strong class="font-mono">${o.pay.upi_id}</strong> (${o.pay.upi_name})</div>
+          <div class="flex gap-2 justify-center">
+            <a href="${o.pay.link}" class="nf-green text-white text-xs font-semibold px-4 py-2 rounded-xl">Open UPI App</a>
+            <button id="copyUpiBtn" class="border border-[#D8CBB5] text-xs font-semibold px-3 py-2 rounded-xl hover:bg-[#F4ECE0]">Copy UPI ID</button>
+          </div>
+          <form id="utrForm" class="pt-3 border-t border-[#EEE4D3] text-left space-y-2">
+            <label class="text-xs font-semibold text-[#3C5044]">Already paid? Enter UTR / Transaction ID:</label>
+            <div class="flex gap-2">
+              <input id="utrInput" type="text" required minlength="6" placeholder="12-digit UTR number" class="flex-1 px-3 py-2 rounded-xl border border-[#D8CBB5] text-xs" />
+              <button type="submit" class="nf-green text-white text-xs font-semibold px-3.5 py-2 rounded-xl">Submit</button>
+            </div>
+            <div id="utrMsg" class="text-xs text-emerald-700 hidden"></div>
+          </form>
+        </div>
+      ` : `
+        <div class="bg-white border border-[#E2D6C3] rounded-2xl p-4 text-sm text-[#3E5146]">
+          Please show your Order Ref <strong>${o.ref}</strong> at the <strong>Nutri Fruitips Stall</strong> counter to pay <strong>${fmt(o.total)}</strong> and collect your fresh order / activate your 30-day pass.
+        </div>
+      `}
+    `;
+    footer.innerHTML = `<button id="newOrderBtn" class="w-full nf-green text-white font-semibold py-2.5 rounded-xl text-sm">Done / Back to Menu</button>`;
+    $('newOrderBtn').addEventListener('click', () => {
+      state.lastOrder = null;
+      $('cartOverlay').classList.add('hidden');
+    });
+    if ($('copyUpiBtn')) {
+      $('copyUpiBtn').addEventListener('click', () => {
+        navigator.clipboard?.writeText(o.pay.upi_id).catch(() => {});
+        showToast('UPI ID copied!');
+      });
+    }
+    if ($('utrForm')) {
+      $('utrForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        try {
+          await api('api', { action: 'submit_utr', ref: o.ref, mobile: o.customer.mobile, utr: $('utrInput').value });
+          $('utrMsg').textContent = 'UTR submitted! Admin will verify and activate your order/subscription.';
+          $('utrMsg').classList.remove('hidden');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    }
+    return;
+  }
+
+  if (!state.cart.length) {
+    body.innerHTML = `<div class="text-center py-16 text-sm text-[#5A6C61]">Your cart is empty. Add fresh items or a 30-Day Monthly Plan from the menu!</div>`;
+    footer.innerHTML = '';
+    return;
+  }
+
+  let subtotal = 0, discount = 0;
+  const rows = state.cart.map((item, idx) => {
+    const p = state.products.find(x => x.id === item.id);
+    if (!p) return '';
+    let unitNet = p.price, lineLabel = 'Single Serving';
+    if (item.plan === 'monthly') {
+      const s = calcSub(p.price, p.sub_days || 30, p.sub_discount_pct ?? 10);
+      subtotal += s.gross * item.qty;
+      discount += s.discount * item.qty;
+      unitNet = s.net;
+      lineLabel = `${s.days}-Day Subscription (${s.pct}% OFF)`;
+    } else {
+      subtotal += p.price * item.qty;
+    }
+    return `
+      <div class="bg-white rounded-xl border border-[#E4D8C4] p-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="font-semibold text-sm nf-green-text truncate">${p.name}</div>
+          <div class="text-[11px] text-[#5C6E63]">${lineLabel} • ${fmt(unitNet)}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button data-qidx="${idx}" data-d="-1" class="qty-btn w-7 h-7 rounded-lg border border-[#D8CBB5] font-bold text-sm">−</button>
+          <span class="w-6 text-center text-sm font-semibold">${item.qty}</span>
+          <button data-qidx="${idx}" data-d="1" class="qty-btn w-7 h-7 rounded-lg border border-[#D8CBB5] font-bold text-sm">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const total = Math.max(0, subtotal - discount);
+
+  body.innerHTML = `
+    <div class="space-y-2.5">${rows}</div>
+    <div class="bg-white rounded-xl border border-[#E4D8C4] p-3.5 text-sm space-y-1.5">
+      <div class="flex justify-between text-[#53665A]"><span>Subtotal</span><span>${fmt(subtotal)}</span></div>
+      ${discount > 0 ? `<div class="flex justify-between text-emerald-700 font-medium"><span>Monthly Plan Discount</span><span>−${fmt(discount)}</span></div>` : ''}
+      <div class="flex justify-between font-bold text-base nf-green-text pt-1.5 border-t border-[#EFE5D5]"><span>Total Payable</span><span>${fmt(total)}</span></div>
+    </div>
+
+    ${!state.token || !state.user ? `
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3 text-center">
+        <div class="font-brand text-lg font-bold nf-green-text">Login Required to Place Order</div>
+        <p class="text-xs text-[#4C5F53]">Please log in or create a free customer account so your orders and 30-day subscription tracker stay linked to your mobile number.</p>
+        <button id="cartLoginPromptBtn" type="button" class="w-full nf-green hover:bg-[#0D3324] text-white font-semibold py-2.5 rounded-xl text-sm">Log In / Register to Checkout</button>
+      </div>
+    ` : `
+    <form id="checkoutForm" class="bg-white rounded-xl border border-[#E4D8C4] p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="font-semibold text-sm nf-green-text">Customer &amp; Payment Details</div>
+        <span class="text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold">Logged In</span>
+      </div>
+      <input id="chkName" type="text" required placeholder="Your Full Name *" value="${state.user.name}" class="w-full px-3 py-2 rounded-xl border border-[#D8CBB5] text-sm" />
+      <input id="chkMobile" type="tel" maxlength="10" required readonly value="${state.user.mobile}" class="w-full px-3 py-2 rounded-xl border border-[#D8CBB5] bg-[#F7F1E7] text-[#4C5F53] text-sm" />
+      <input id="chkNotes" type="text" placeholder="Any preference (e.g. less sweet, pickup time)" class="w-full px-3 py-2 rounded-xl border border-[#D8CBB5] text-sm" />
+
+      <div class="space-y-2 pt-1">
+        <div class="text-xs font-semibold text-[#46594E]">Payment Method</div>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#D8CBB5] cursor-pointer text-sm">
+          <input type="radio" name="payMethod" value="stall" checked class="accent-[#134632]" />
+          <div>
+            <div class="font-semibold">Pay at Stall</div>
+            <div class="text-[11px] text-[#5C6E63]">Pay cash or scan at Nutri Fruitips counter</div>
+          </div>
+        </label>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#D8CBB5] cursor-pointer text-sm ${state.store.online_upi_enabled ? '' : 'opacity-60'}">
+          <input type="radio" name="payMethod" value="online" ${state.store.online_upi_enabled ? '' : 'disabled'} class="accent-[#134632]" />
+          <div>
+            <div class="font-semibold">Pay Online (Auto UPI QR)</div>
+            <div class="text-[11px] text-[#5C6E63]">${state.store.online_upi_enabled ? 'Instant auto-generated UPI QR for exact amount' : 'Admin has not added UPI ID yet'}</div>
+          </div>
+        </label>
+      </div>
+      <div id="chkErr" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></div>
+      <button type="submit" id="placeOrderBtn" class="w-full nf-green hover:bg-[#0D3324] text-white font-semibold py-2.5 rounded-xl text-sm">
+        Place Order • ${fmt(total)}
+      </button>
+    </form>
+    `}
+  `;
+  footer.innerHTML = '';
+
+  document.querySelectorAll('.qty-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const i = Number(b.dataset.qidx);
+      state.cart[i].qty += Number(b.dataset.d);
+      if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
+      saveCart();
+      renderCartDrawer();
+    });
+  });
+
+  if ($('cartLoginPromptBtn')) {
+    $('cartLoginPromptBtn').addEventListener('click', () => {
+      $('cartOverlay').classList.add('hidden');
+      switchTab('account');
+      showToast('Log in or register to complete your order');
+    });
+  }
+  if ($('checkoutForm')) $('checkoutForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const btn = $('placeOrderBtn');
+    const err = $('chkErr');
+    err.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = 'Placing Order...';
+    try {
+      const payMethod = document.querySelector('input[name="payMethod"]:checked').value;
+      const key = 'nf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+      const res = await api('api', {
+        action: 'create',
+        key,
+        token: state.token,
+        payment_method: payMethod,
+        customer: { name: $('chkName').value, mobile: $('chkMobile').value, notes: $('chkNotes').value },
+        items: state.cart
+      });
+      state.cart = [];
+      saveCart();
+      state.lastOrder = res;
+      renderCartDrawer();
+    } catch (e) {
+      err.textContent = e.message;
+      err.classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = `Place Order • ${fmt(total)}`;
+    }
+  });
+}
+
+function renderSubTrackerCard(sub) {
+  const total = Number(sub.total_days) || 30;
+  const log = Array.isArray(sub.days_log) ? sub.days_log : [];
+  const byDay = {};
+  log.forEach(x => { byDay[Number(x.day)] = x; });
+  const served = log.filter(x => x.status === 'served').length;
+  const left = Math.max(0, total - served);
+  const pct = Math.round((served / total) * 100);
+
+  const cells = Array.from({ length: total }, (_, i) => {
+    const d = i + 1;
+    const rec = byDay[d];
+    let cls = 'bg-[#F7F1E7] text-[#5B6D62] border-[#E4D8C4]';
+    let label = `D${d}`;
+    if (rec?.status === 'served') { cls = 'nf-green text-white border-[#134632] font-bold'; label = `✓ ${d}`; }
+    else if (rec?.status === 'skipped') { cls = 'bg-amber-100 text-amber-900 border-amber-300'; label = `– ${d}`; }
+    return `<div title="${rec ? `${rec.status} on ${rec.date || ''}` : 'Pending'}" class="day-cell rounded-lg border py-1.5 text-center text-[11px] ${cls}">${label}</div>`;
+  }).join('');
+
+  return `
+    <div class="bg-[#FBF8F2] border border-[#E2D6C3] rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <div class="text-xs font-mono font-bold text-[#5A6C61]">${sub.ref} • Order ${sub.order_ref}</div>
+          <div class="font-brand text-lg font-bold nf-green-text">${sub.product_name}</div>
+          <div class="text-xs text-[#54675C]">${total} Days Plan (${sub.discount_pct}% OFF) • Paid: ${fmt(sub.net_amount)} • Payment: <strong>${sub.payment_status}</strong></div>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full ${
+          sub.status === 'Active' ? 'bg-emerald-100 text-emerald-900' :
+          sub.status === 'Completed' ? 'bg-blue-100 text-blue-900' :
+          'bg-amber-100 text-amber-900'
+        }">${sub.status}</span>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-xs font-semibold text-[#364B3F] mb-1">
+          <span>${served} / ${total} Days Served</span>
+          <span>${left} Days Remaining (${pct}%)</span>
+        </div>
+        <div class="h-2.5 bg-[#E8DEC9] rounded-full overflow-hidden">
+          <div class="h-full nf-green rounded-full transition-all" style="width:${pct}%"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">${cells}</div>
+      <div class="text-[11px] text-[#66786D]">Updated daily by Nutri Fruitips Admin Panel when you collect your item.</div>
+    </div>
+  `;
+}
+
+async function loadProfile() {
+  try {
+    const me = await api('customer', { action: 'me', token: state.token });
+    state.user = { name: me.name, mobile: me.mobile };
+    $('authBox').classList.add('hidden');
+    $('profileBox').classList.remove('hidden');
+    $('profileName').textContent = me.name;
+    $('profileMobile').textContent = '+91 ' + me.mobile;
+
+    $('mySubsList').innerHTML = me.subscriptions.length
+      ? me.subscriptions.map(renderSubTrackerCard).join('')
+      : `<div class="bg-white rounded-2xl border border-[#E2D6C3] p-5 text-sm text-[#5A6C61]">No active 30-day subscriptions yet. Pick any item from the Menu and choose the 30-Day Plan!</div>`;
+
+    $('myOrdersList').innerHTML = me.orders.length
+      ? me.orders.map(o => `
+        <div class="bg-white rounded-xl border border-[#E2D6C3] p-4 flex flex-wrap justify-between gap-2 text-sm">
+          <div>
+            <div class="font-bold nf-green-text">${o.ref} • ${fmt(o.final_amount ?? o.total)}</div>
+            <div class="text-xs text-[#5A6C61]">${new Date(o.created_at).toLocaleString('en-IN')} • ${o.payment_method === 'online' ? 'Online UPI' : 'Pay at Stall'}</div>
+          </div>
+          <div class="flex gap-2 items-center text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-[#F4ECE0] font-semibold">${o.order_status}</span>
+            <span class="px-2.5 py-1 rounded-full ${o.payment_status === 'Paid' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'} font-semibold">${o.payment_status}</span>
+          </div>
+        </div>
+      `).join('')
+      : `<div class="bg-white rounded-2xl border border-[#E2D6C3] p-5 text-sm text-[#5A6C61]">No orders placed yet.</div>`;
+  } catch {
+    state.token = null;
+    try { localStorage.removeItem('nf_token'); } catch {}
+    $('authBox').classList.remove('hidden');
+    $('profileBox').classList.add('hidden');
+  }
+}
+
+// Event Listeners
+document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.nav)));
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+$('heroTrackerBtn').addEventListener('click', () => switchTab('tracker'));
+$('mobileTrackBtn').addEventListener('click', () => switchTab('tracker'));
+$('searchInput').addEventListener('input', (e) => { state.search = e.target.value; renderProducts(); });
+
+$('cartOpenBtn').addEventListener('click', () => { renderCartDrawer(); $('cartOverlay').classList.remove('hidden'); });
+$('cartCloseBtn').addEventListener('click', () => $('cartOverlay').classList.add('hidden'));
+$('cartOverlay').addEventListener('click', (e) => { if (e.target === $('cartOverlay')) $('cartOverlay').classList.add('hidden'); });
+
+$('trackForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  $('trackError').classList.add('hidden');
+  $('trackResults').innerHTML = `<div class="text-sm text-[#5A6C61]">Looking up your details...</div>`;
+  try {
+    const res = await api('api', { action: 'lookup', mobile: $('trackMobile').value, ref: $('trackRef').value });
+    let html = '';
+    if (res.subscriptions && res.subscriptions.length) {
+      html += res.subscriptions.map(renderSubTrackerCard).join('');
+    }
+    if (res.order) {
+      const o = res.order;
+      html += `
+        <div class="bg-white border border-[#E2D6C3] rounded-2xl p-4 space-y-2 text-sm">
+          <div class="flex justify-between items-center">
+            <div class="font-bold nf-green-text">Order ${o.ref} — ${fmt(o.amount)}</div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F4ECE0]">${o.order_status} • ${o.payment_status}</span>
+          </div>
+          ${res.pay ? `
+            <div class="pt-3 text-center space-y-2 border-t border-[#EFE5D5]">
+              <div class="text-xs font-semibold nf-green-text">Pending Online Payment — Scan UPI QR</div>
+              <div class="inline-block p-2 border rounded-xl bg-white">${res.pay.qr}</div>
+              <div class="text-xs text-[#54675C]">UPI ID: <span class="font-mono font-bold">${res.pay.upi_id}</span></div>
+              <a href="${res.pay.link}" class="inline-block nf-green text-white text-xs font-semibold px-4 py-2 rounded-xl">Pay via UPI App</a>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+    $('trackResults').innerHTML = html;
+  } catch (e) {
+    $('trackResults').innerHTML = '';
+    $('trackError').textContent = e.message;
+    $('trackError').classList.remove('hidden');
+  }
+});
+
+$('showLoginBtn').addEventListener('click', () => {
+  state.authMode = 'login';
+  $('regNameWrap').classList.add('hidden');
+  $('authSubmitBtn').textContent = 'Log In';
+  $('showLoginBtn').className = 'flex-1 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm';
+  $('showRegBtn').className = 'flex-1 py-2 rounded-lg font-medium text-[#53665A]';
+});
+$('showRegBtn').addEventListener('click', () => {
+  state.authMode = 'register';
+  $('regNameWrap').classList.remove('hidden');
+  $('authSubmitBtn').textContent = 'Create Account';
+  $('showRegBtn').className = 'flex-1 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm';
+  $('showLoginBtn').className = 'flex-1 py-2 rounded-lg font-medium text-[#53665A]';
+});
+
+$('authForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  $('authErr').classList.add('hidden');
+  try {
+    const res = await api('customer', {
+      action: state.authMode,
+      name: $('authName').value,
+      mobile: $('authMobile').value,
+      password: $('authPass').value
+    });
+    state.token = res.token;
+    try { localStorage.setItem('nf_token', res.token); } catch {}
+    showToast('Welcome, ' + res.name + '!');
+    loadProfile();
+  } catch (e) {
+    $('authErr').textContent = e.message;
+    $('authErr').classList.remove('hidden');
+  }
+});
+
+$('logoutBtn').addEventListener('click', () => {
+  state.token = null;
+  state.user = null;
+  try { localStorage.removeItem('nf_token'); } catch {}
+  $('authBox').classList.remove('hidden');
+  $('profileBox').classList.add('hidden');
+  showToast('Logged out');
+});
+
+// Boot
+(async function init() {
+  saveCart();
+  if (state.token) loadProfile();
+  try {
+    const data = await api('api');
+    state.products = data.products || [];
+    state.store = data.store || state.store;
+    if (state.store.phones) {
+      $('footerPhones').innerHTML = `
+        <div>Call / WhatsApp: ${state.store.phones.join(', ')}</div>
+        <div>Instagram: ${state.store.instagram || '@nutri_fruitips_'}</div>
+        ${state.store.stall_address ? `<div>Stall: ${state.store.stall_address}</div>` : ''}
+      `;
+    }
+    $('menuLoading').classList.add('hidden');
+    renderCategories();
+    renderProducts();
+  } catch (e) {
+    $('menuLoading').textContent = 'Could not load menu. Please make sure Supabase is connected.';
+  }
+})();
+</script>
+</body>
+</html>

@@ -30,6 +30,14 @@ const DEFAULT_OFFERS = [
   }
 ];
 
+const DEFAULT_CATEGORIES = [
+  { id: 'cat-sandwiches', name: 'Nutri Sandwiches', short_label: 'Sandwiches', description: 'Freshly toasted, wholesome sandwiches made with nutritious fillings.', icon: '🥪', image: '', active: true, sort: 1 },
+  { id: 'cat-bowls', name: 'Nutri Bowls', short_label: 'Bowls', description: 'High-protein oats & fresh fruit bowls crafted for daily energy.', icon: '🥣', image: '', active: true, sort: 2 },
+  { id: 'cat-shakes', name: 'Nutri Shakes', short_label: 'Shakes', description: 'Thick, naturally delicious smoothies & protein-rich shakes.', icon: '🥤', image: '', active: true, sort: 3 },
+  { id: 'cat-coffee', name: 'Coffee', short_label: 'Coffee', description: 'Rich, energizing hot & cold brews to power your day.', icon: '☕', image: '', active: true, sort: 4 },
+  { id: 'cat-others', name: 'Others', short_label: 'Others', description: 'Fresh seasonal specials, salads & healthy add-ons.', icon: '🥗', image: '', active: true, sort: 5 }
+];
+
 const json = (c, b, h = {}) => ({
   statusCode: c,
   headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...h },
@@ -106,21 +114,49 @@ async function products(all) {
   return r.data.map(x => ({ ...x.data, id: x.id, stock: x.stock, active: x.active, sort: x.sort }));
 }
 
+function normalizeCategories(rawCats, legacyImages = {}) {
+  const imgs = (legacyImages && typeof legacyImages === 'object') ? legacyImages : {};
+  const src = Array.isArray(rawCats) && rawCats.length ? rawCats : DEFAULT_CATEGORIES;
+  return src.map((c, idx) => {
+    const name = String(c.name || '').trim() || `Category ${idx + 1}`;
+    return {
+      id: String(c.id || ('cat-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || idx)),
+      name,
+      short_label: String(c.short_label || name.replace(/^Nutri\s+/i, '')).trim().slice(0, 30),
+      description: String(c.description || '').trim().slice(0, 220),
+      icon: String(c.icon || '🍃').trim().slice(0, 8),
+      image: String(c.image || imgs[name] || '').trim().slice(0, 500),
+      active: c.active !== false,
+      sort: Number.isFinite(Number(c.sort)) ? Number(c.sort) : idx + 1
+    };
+  }).sort((a, b) => a.sort - b.sort);
+}
+
 async function getSettings() {
   const r = await sb('nf_settings?key=eq.store&select=value');
   const s = (Array.isArray(r.data) && r.data[0] && r.data[0].value) || {};
+  const legacyImages = (s.category_images && typeof s.category_images === 'object') ? s.category_images : {};
+  const categories = normalizeCategories(s.categories, legacyImages);
+  const category_images = { ...legacyImages };
+  categories.forEach(c => {
+    if (c.image) category_images[c.name] = c.image;
+    else delete category_images[c.name];
+  });
+
   return {
     brand_name: s.brand_name || 'Nutri Fruitips',
     tagline: s.tagline || 'EAT HEALTHY • LIVE HAPPY',
+    logo_url: s.logo_url || '/logo.jpg',
     upi_id: s.upi_id || process.env.UPI_ID || '',
-    upi_name: s.upi_name || process.env.UPI_NAME || 'Nutri Fruitips',
+    upi_name: s.upi_name || process.env.UPI_NAME || s.brand_name || 'Nutri Fruitips',
     phones: Array.isArray(s.phones) && s.phones.length ? s.phones : ['8209440195', '9057202503'],
     instagram: s.instagram || '@nutri_fruitips_',
     stall_address: s.stall_address || 'Nutri Fruitips Fresh Bar',
     default_sub_days: Number(s.default_sub_days) || 30,
     default_sub_discount: Number(s.default_sub_discount ?? 10),
-    offers: Array.isArray(s.offers) && s.offers.length ? s.offers : DEFAULT_OFFERS,
-    category_images: (s.category_images && typeof s.category_images === 'object') ? s.category_images : {}
+    offers: Array.isArray(s.offers) ? s.offers : DEFAULT_OFFERS,
+    categories,
+    category_images
   };
 }
 
@@ -152,7 +188,7 @@ const checkPw = (pw, salt, hash) => {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 const mkToken = (c) => {
-  const pl = `${c.id}.${Date.now() + 30 * 864e5}.${c.pass_hash.slice(0, 10)}`;
+  const pl = `${c.id}.${Date.now() + 365 * 864e5}.${c.pass_hash.slice(0, 10)}`;
   return pl + '.' + hmac('cust.' + pl);
 };
 async function custFromToken(t) {
@@ -167,5 +203,6 @@ async function custFromToken(t) {
 
 module.exports = {
   quote, calcSubPrice, sb, products, getSettings, buildUpiQr,
-  json, fail, handle, crypto, hashPw, checkPw, mkToken, custFromToken, DEFAULT_OFFERS
+  json, fail, handle, crypto, hashPw, checkPw, mkToken, custFromToken,
+  DEFAULT_OFFERS, DEFAULT_CATEGORIES, normalizeCategories
 };

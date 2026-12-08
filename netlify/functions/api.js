@@ -7,16 +7,23 @@ const mkRef = (prefix = 'NF') =>
 exports.handler = handle(async (e) => {
   if (e.httpMethod === 'GET') {
     const [P, settings] = await Promise.all([products(false), getSettings()]);
+    const allCats = settings.categories || [];
+    const activeCats = allCats.filter(c => c.active !== false);
+    const hiddenCatNames = new Set(allCats.filter(c => c.active === false).map(c => c.name));
+    const visibleProducts = P.filter(p => !hiddenCatNames.has(p.category));
+
     return json(200, {
-      products: P,
+      products: visibleProducts,
       store: {
         brand_name: settings.brand_name,
         tagline: settings.tagline,
+        logo_url: settings.logo_url || '/logo.jpg',
         phones: settings.phones,
         instagram: settings.instagram,
         stall_address: settings.stall_address,
         online_upi_enabled: !!settings.upi_id,
         offers: (settings.offers || []).filter(o => o.active !== false),
+        categories: activeCats,
         category_images: settings.category_images || {}
       }
     }, { 'cache-control': 'public, max-age=15' });
@@ -102,7 +109,7 @@ exports.handler = handle(async (e) => {
 
     let pay = null;
     if (d.payment_method === 'online' && settings.upi_id && d.total > 0) {
-      pay = await buildUpiQr(settings.upi_id, settings.upi_name, +d.total, `NutriFruitips ${d.ref}`);
+      pay = await buildUpiQr(settings.upi_id, settings.upi_name, +d.total, `${settings.brand_name} ${d.ref}`);
     }
 
     return json(200, {

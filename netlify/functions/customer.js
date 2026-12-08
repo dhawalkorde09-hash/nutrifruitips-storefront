@@ -8,7 +8,7 @@ exports.handler = handle(async (e) => {
   if (e.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
   if (!process.env.ADMIN_TOKEN_SECRET) throw new Error('Not configured');
   const b = JSON.parse(e.body || '{}');
-  const mobile = clean(b.mobile, 10);
+  const mobile = clean(b.mobile, 10).replace(/\D/g, '');
 
   if (b.action === 'register') {
     const name = clean(b.name, 80);
@@ -23,7 +23,7 @@ exports.handler = handle(async (e) => {
   }
 
   if (b.action === 'login') {
-    await wait(350);
+    await wait(300);
     const c = /^\d{10}$/.test(mobile) ? ((await sb(`nf_customers?mobile=eq.${mobile}&select=*`)).data || [])[0] : null;
     if (!c || typeof b.password !== 'string' || !checkPw(b.password.slice(0, 100), c.pass_salt, c.pass_hash)) {
       throw fail('Incorrect mobile number or password.');
@@ -46,7 +46,7 @@ exports.handler = handle(async (e) => {
       const amt = +(o.final_amount ?? o.total);
       let pay = null;
       if (o.payment_method === 'online' && o.payment_status === 'Pending' && !['Cancelled', 'Completed'].includes(o.order_status) && settings.upi_id && amt > 0) {
-        pay = await buildUpiQr(settings.upi_id, settings.upi_name, amt, `NutriFruitips ${o.ref}`);
+        pay = await buildUpiQr(settings.upi_id, settings.upi_name, amt, `${settings.brand_name} ${o.ref}`);
       }
       return { ...o, amount: amt, pay };
     }));
@@ -54,13 +54,14 @@ exports.handler = handle(async (e) => {
     return json(200, {
       name: c.name,
       mobile: c.mobile,
+      token: mkToken(c), // Sliding session refresh so customers stay logged in
       orders,
       subscriptions: Array.isArray(subsRes.data) ? subsRes.data : []
     });
   }
 
   if (b.action === 'change_password') {
-    await wait(350);
+    await wait(300);
     if (typeof b.old !== 'string' || !checkPw(b.old.slice(0, 100), c.pass_salt, c.pass_hash)) {
       throw fail('Your current password is incorrect.');
     }

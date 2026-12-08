@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nutri Fruitips — Eat Healthy • Live Happy</title>
-  <link rel="icon" href="/logo.jpg" />
+  <link id="siteFavicon" rel="icon" href="/logo.jpg" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,6 +24,11 @@
     .nf-green-text { color: var(--nf-green); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-fade-up { animation: fadeUp 0.25s ease-out both; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -34,10 +39,10 @@
       <!-- Top Row: Brand Left, Login/Account & Cart Top-Right -->
       <div class="flex items-center justify-between gap-2">
         <button id="brandHomeBtn" class="flex items-center gap-2.5 text-left min-w-0">
-          <img src="/logo.jpg" alt="Nutri Fruitips" class="w-10 h-10 rounded-full object-cover border-2 border-amber-300/70 shrink-0" />
+          <img id="hdrLogo" src="/logo.jpg" alt="Nutri Fruitips" class="w-10 h-10 rounded-full object-cover border-2 border-amber-300/70 shrink-0" />
           <div class="min-w-0">
-            <div class="font-brand text-xl font-bold text-white leading-tight truncate">Nutri Fruitips</div>
-            <div class="text-[10px] tracking-[0.18em] uppercase text-amber-200/90 truncate">Eat Healthy • Live Happy</div>
+            <div id="hdrBrandName" class="font-brand text-xl font-bold text-white leading-tight truncate">Nutri Fruitips</div>
+            <div id="hdrTagline" class="text-[10px] tracking-[0.18em] uppercase text-amber-200/90 truncate">Eat Healthy • Live Happy</div>
           </div>
         </button>
 
@@ -53,7 +58,7 @@
         </div>
       </div>
 
-      <!-- Bottom Row: Rounded Pill Search Bar (matching Kartzo screenshot) -->
+      <!-- Bottom Row: Rounded Pill Search Bar -->
       <form id="searchForm" class="flex items-center bg-white rounded-full p-1 pl-4 shadow-sm">
         <svg class="w-4 h-4 text-[#5D6F64] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
         <input id="searchInput" type="search" placeholder="Search sandwiches, oats bowls, shakes, coffee..." class="flex-1 bg-transparent px-3 py-1.5 text-sm text-[#18231D] placeholder-[#6B7D72] focus:outline-none min-w-0" />
@@ -65,19 +70,19 @@
   <!-- MAIN VIEW: HOME / SHOP -->
   <main id="homeView" class="flex-1">
 
-    <!-- CIRCULAR CATEGORY ROW (All, Nutri Sandwiches, Nutri Bowls, Nutri Shakes, Coffee, Others) -->
+    <!-- CIRCULAR CATEGORY ROW -->
     <section class="bg-white border-b border-[#EAE0CF]">
       <div class="max-w-6xl mx-auto px-4 py-4">
         <div id="categoryCircles" class="flex items-start gap-4 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
     </section>
 
-    <!-- RUNNING OFFERS BANNER CAROUSEL (like 'Smarter Shopping' panel) -->
+    <!-- RUNNING OFFERS BANNER CAROUSEL -->
     <section id="offersSection" class="max-w-6xl mx-auto px-4 pt-5">
       <div id="offersTrack" class="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth pb-1"></div>
     </section>
 
-    <!-- AUTO HOME-PAGE 30-DAY TRACKING CALENDAR (Shown automatically if logged-in customer has an Active Plan!) -->
+    <!-- AUTO HOME-PAGE 30-DAY TRACKING CALENDAR -->
     <section id="homeCalendarWrap" class="hidden max-w-6xl mx-auto px-4 pt-5">
       <div class="bg-white rounded-3xl border border-[#DFD2BC] shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -106,6 +111,59 @@
     </section>
   </main>
 
+  <!-- PREMIUM DEDICATED CATEGORY MENU VIEW (Opens when clicking a Circular Category) -->
+  <section id="categoryView" class="hidden flex-1 anim-fade-up">
+    <div class="max-w-6xl mx-auto px-4 pt-4 pb-8 space-y-5">
+
+      <!-- Category Hero Cover Banner -->
+      <div id="catHeroCard" class="relative rounded-3xl overflow-hidden shadow-lg border border-[#D8CBB5] min-h-[190px] sm:min-h-[220px] flex flex-col justify-between p-5 sm:p-7 text-white nf-green">
+        <div id="catHeroBg" class="absolute inset-0 bg-cover bg-center opacity-35 transition-all"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0B2C1E]/95 via-[#134632]/85 to-[#0C3122]/65"></div>
+
+        <div class="relative z-10 flex items-center justify-between gap-3">
+          <button id="catBackHomeBtn" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full transition">
+            <span>←</span>
+            <span>Back to Home</span>
+          </button>
+          <span id="catHeroCount" class="text-xs font-bold bg-amber-400 text-[#0C3122] px-3 py-1 rounded-full shadow-sm">0 items</span>
+        </div>
+
+        <div class="relative z-10 flex items-end gap-4 mt-5">
+          <div id="catHeroAvatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-amber-300/80 bg-white/15 backdrop-blur-sm overflow-hidden flex items-center justify-center shrink-0 shadow-md"></div>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-[0.22em] font-bold text-amber-300">Curated Menu</div>
+            <h1 id="catHeroTitle" class="font-brand text-2xl sm:text-4xl font-bold text-white leading-tight">Category</h1>
+            <p id="catHeroDesc" class="text-xs sm:text-sm text-[#D8E7DE] mt-1 max-w-2xl leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Category Switcher Pills -->
+      <div id="catSwitcherPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Filter, Sort & In-Category Search Bar -->
+      <div class="bg-white rounded-2xl border border-[#E2D6C3] p-3 sm:p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-cf="all" class="cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold nf-green text-white">All Items</button>
+          <button data-cf="bestseller" class="cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6EFE3] text-[#35493D] hover:bg-[#ECE1CE]">★ Bestsellers</button>
+          <button data-cf="monthly" class="cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6EFE3] text-[#35493D] hover:bg-[#ECE1CE]">30-Day Plans</button>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input id="catSearchInput" type="search" placeholder="Filter in this menu..." class="flex-1 sm:w-48 px-3 py-1.5 rounded-xl border border-[#D8CBB5] text-xs bg-[#FBF8F2] focus:outline-none focus:border-[#134632]" />
+          <select id="catSortSelect" class="px-2.5 py-1.5 rounded-xl border border-[#D8CBB5] text-xs bg-white font-medium text-[#2A3B31]">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category Products Grid -->
+      <div id="catProductGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+  </section>
+
   <!-- MY ACCOUNT VIEW (Login / Register + Auto-loaded Orders, Pending UPI QR & 30-Day Trackers) -->
   <section id="accountView" class="hidden flex-1 max-w-4xl mx-auto w-full px-4 py-6 space-y-5">
     <button id="backToHomeBtn" class="text-xs font-semibold nf-green-text hover:underline">← Back to Menu</button>
@@ -113,9 +171,10 @@
     <!-- Auth Box -->
     <div id="authBox" class="bg-white rounded-3xl border border-[#E2D6C3] p-6 shadow-sm max-w-md mx-auto">
       <div class="text-center mb-4">
-        <img src="/logo.jpg" alt="Nutri Fruitips" class="w-14 h-14 rounded-full mx-auto border border-[#DFD2BC] object-cover" />
-        <h2 class="font-brand text-2xl font-bold nf-green-text mt-2">Customer Account</h2>
-        <p class="text-xs text-[#5A6C61] mt-0.5">Log in or register to order and automatically view your orders &amp; 30-day calendar.</p>
+        <img id="authBoxLogo" src="/logo.jpg" alt="Brand Logo" class="w-14 h-14 rounded-full mx-auto border border-[#DFD2BC] object-cover" />
+        <div id="authWelcomeBadge" class="inline-block mt-2.5 text-[10px] font-bold uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Welcome Back</div>
+        <h2 id="authHeading" class="font-brand text-2xl font-bold nf-green-text mt-1.5">Welcome Back! 👋</h2>
+        <p id="authSubtext" class="text-xs text-[#5A6C61] mt-1 leading-relaxed">Sign in with your mobile number to view your live 30-day calendar, orders, and reorder your favorites in one tap.</p>
       </div>
       <div class="flex gap-2 mb-4 bg-[#F4ECE0] p-1 rounded-xl text-sm">
         <button id="showLoginBtn" type="button" class="flex-1 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm">Log In</button>
@@ -147,11 +206,21 @@
           <div id="profileName" class="font-brand text-2xl font-bold nf-green-text"></div>
           <div id="profileMobile" class="text-sm text-[#4C5F53]"></div>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button id="refreshAccountBtn" class="px-3.5 py-2 rounded-xl border border-[#D8CBB5] text-xs font-semibold hover:bg-[#F6EFE3]">Refresh</button>
+          <button id="toggleChangePwBtn" class="px-3.5 py-2 rounded-xl border border-[#D8CBB5] text-xs font-semibold hover:bg-[#F6EFE3]">Change Password</button>
           <button id="logoutBtn" class="px-3.5 py-2 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-semibold">Log Out</button>
         </div>
       </div>
+
+      <!-- Optional Change Password Panel -->
+      <form id="changePwForm" class="hidden bg-white rounded-2xl border border-[#E2D6C3] p-4 space-y-3 max-w-md">
+        <div class="font-semibold text-sm nf-green-text">Change Account Password</div>
+        <input id="cpOld" type="password" required placeholder="Current password" class="w-full px-3 py-2 rounded-xl border border-[#D8CBB5] text-sm" />
+        <input id="cpNew" type="password" required minlength="6" placeholder="New password (min 6 chars)" class="w-full px-3 py-2 rounded-xl border border-[#D8CBB5] text-sm" />
+        <div id="cpMsg" class="hidden text-xs rounded-lg px-3 py-2"></div>
+        <button type="submit" class="nf-green text-white text-xs font-semibold px-4 py-2 rounded-xl">Update Password</button>
+      </form>
 
       <div>
         <h3 class="font-brand text-xl font-bold nf-green-text mb-3">My 30-Day Monthly Subscriptions</h3>
@@ -170,10 +239,10 @@
     <div class="max-w-6xl mx-auto px-4 py-8 grid md:grid-cols-2 gap-6 text-sm">
       <div>
         <div class="flex items-center gap-3">
-          <img src="/logo.jpg" alt="Nutri Fruitips" class="w-10 h-10 rounded-full object-cover border border-white/20" />
+          <img id="ftrLogo" src="/logo.jpg" alt="Nutri Fruitips" class="w-10 h-10 rounded-full object-cover border border-white/20" />
           <div>
-            <div class="font-brand text-lg font-bold text-white">Nutri Fruitips</div>
-            <div class="text-xs text-amber-200/90">EAT HEALTHY • LIVE HAPPY</div>
+            <div id="ftrBrandName" class="font-brand text-lg font-bold text-white">Nutri Fruitips</div>
+            <div id="ftrTagline" class="text-xs text-amber-200/90">EAT HEALTHY • LIVE HAPPY</div>
           </div>
         </div>
         <p class="mt-3 text-xs text-[#C7D8CE]">Fresh Ingredients • Nutritious &amp; Wholesome • Healthy Choice Always.</p>
@@ -188,6 +257,58 @@
     </div>
   </footer>
 
+  <!-- WELCOME / LOGIN-REGISTER POPUP MODAL FOR NEW & LOGGED-OUT CUSTOMERS -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-[#DFD2BC] w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl anim-fade-up relative">
+      <button id="closeAuthModalBtn" type="button" aria-label="Close" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/90 border border-[#D8CBB5] text-[#3C5044] hover:bg-[#F4ECE0] flex items-center justify-center text-sm font-bold z-10">✕</button>
+
+      <!-- Warm Top Banner inside Popup -->
+      <div class="nf-green text-white px-6 pt-6 pb-5 text-center rounded-t-3xl">
+        <img id="popLogo" src="/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full mx-auto border-2 border-amber-300/80 object-cover shadow-md" />
+        <div id="popWelcomeBadge" class="inline-block mt-2.5 text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">Welcome</div>
+        <h2 id="popHeading" class="font-brand text-2xl font-bold text-white mt-1.5">Welcome to Nutri Fruitips! 🌿</h2>
+        <p id="popSubtext" class="text-xs text-[#D6E6DC] mt-1.5 leading-relaxed">Create your free account to order fresh bowls &amp; sandwiches, unlock 10% OFF on 30-day plans, and track every daily serving.</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="flex gap-2 bg-[#F4ECE0] p-1 rounded-xl text-sm">
+          <button id="popShowRegBtn" type="button" class="flex-1 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm">Register</button>
+          <button id="popShowLoginBtn" type="button" class="flex-1 py-2 rounded-lg font-medium text-[#53665A]">Log In</button>
+        </div>
+
+        <form id="popAuthForm" class="space-y-3">
+          <div id="popNameWrap">
+            <label class="text-xs font-semibold text-[#46594E]">Full Name</label>
+            <input id="popName" type="text" placeholder="Your full name" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-[#D8CBB5] text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-[#46594E]">10-Digit Mobile Number</label>
+            <input id="popMobile" type="tel" maxlength="10" required placeholder="Enter 10-digit mobile number" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-[#D8CBB5] text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-[#46594E]">Password</label>
+            <input id="popPass" type="password" required minlength="6" placeholder="Min 6 characters" class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-[#D8CBB5] text-sm" />
+          </div>
+          <div id="popAuthErr" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></div>
+          <button type="submit" id="popSubmitBtn" class="w-full nf-green hover:bg-[#0C3122] text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm">Create Free Account</button>
+        </form>
+
+        <button id="popSkipBtn" type="button" class="w-full text-center text-xs font-medium text-[#5A6C61] hover:text-[#134632] py-1">Browse Menu First →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Bottom Cart Bar (when cart has items) -->
+  <div id="floatingCartBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md">
+    <button id="floatingCartBtn" class="w-full nf-green hover:bg-[#0C3122] text-white px-4 py-3 rounded-2xl shadow-xl border border-amber-300/35 flex items-center justify-between text-sm font-semibold transition">
+      <div class="flex items-center gap-2.5">
+        <span id="fcCount" class="bg-amber-400 text-[#0C3122] text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        <span id="fcTotal">₹0</span>
+      </div>
+      <span class="text-amber-300 text-xs font-bold">View Cart &amp; Checkout →</span>
+    </button>
+  </div>
+
   <!-- Cart & Checkout Drawer -->
   <div id="cartOverlay" class="hidden fixed inset-0 z-50 bg-black/45 flex justify-end">
     <div class="bg-[#FBF8F2] w-full max-w-md h-full flex flex-col shadow-2xl">
@@ -201,7 +322,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 nf-green text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 nf-green text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg max-w-[90vw] text-center"></div>
 
 <script>
 const CAT_ICONS = {
@@ -213,11 +334,80 @@ const CAT_ICONS = {
   'Others': '🥗'
 };
 
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+// Persistent token storage (localStorage + 1-year cookie backup so customers stay logged in!)
+function setCookie(name, val, days = 365) {
+  try {
+    const exp = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = `${name}=${encodeURIComponent(val)}; expires=${exp}; path=/; SameSite=Lax`;
+  } catch {}
+}
+function getCookie(name) {
+  try {
+    const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : null;
+  } catch { return null; }
+}
+function clearCookie(name) {
+  try { document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`; } catch {}
+}
+
+function saveSession(token, user) {
+  state.token = token;
+  if (user) state.user = user;
+  try {
+    localStorage.setItem('nf_token', token);
+    localStorage.setItem('nf_has_account', '1');
+    if (user) localStorage.setItem('nf_user', JSON.stringify(user));
+  } catch {}
+  setCookie('nf_token', token, 365);
+}
+
+function clearSession() {
+  state.token = null;
+  state.user = null;
+  state.orders = [];
+  state.subscriptions = [];
+  try {
+    localStorage.removeItem('nf_token');
+    localStorage.removeItem('nf_user');
+  } catch {}
+  clearCookie('nf_token');
+}
+
+function loadStoredSession() {
+  let tok = null, usr = null;
+  try { tok = localStorage.getItem('nf_token'); } catch {}
+  if (!tok) tok = getCookie('nf_token');
+  if (tok) {
+    try { localStorage.setItem('nf_token', tok); } catch {}
+    setCookie('nf_token', tok, 365);
+  }
+  try { usr = JSON.parse(localStorage.getItem('nf_user') || 'null'); } catch {}
+  return { tok, usr };
+}
+
 const state = {
-  view: 'home',
+  view: 'home', // 'home' | 'category' | 'account'
   products: [],
-  store: { online_upi_enabled: false, phones: ['8209440195', '9057202503'], instagram: '@nutri_fruitips_', offers: [], category_images: {} },
+  store: {
+    brand_name: 'Nutri Fruitips',
+    tagline: 'EAT HEALTHY • LIVE HAPPY',
+    logo_url: '/logo.jpg',
+    online_upi_enabled: false,
+    phones: ['8209440195', '9057202503'],
+    instagram: '@nutri_fruitips_',
+    offers: [],
+    categories: [],
+    category_images: {}
+  },
   category: 'All',
+  catFilter: 'all', // 'all' | 'bestseller' | 'monthly'
+  catSort: 'featured', // 'featured' | 'price-asc' | 'price-desc'
+  catSearch: '',
   search: '',
   planByProduct: {},
   cart: [],
@@ -226,17 +416,18 @@ const state = {
   orders: [],
   subscriptions: [],
   authMode: 'login',
+  popAuthMode: 'register',
   lastOrder: null,
-  offerTimer: null
+  offerTimer: null,
+  offerListenersBound: false
 };
 
 try {
   state.cart = JSON.parse(localStorage.getItem('nf_cart') || '[]');
-  state.token = localStorage.getItem('nf_token') || null;
 } catch {}
-
-const $ = (id) => document.getElementById(id);
-const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+const stored = loadStoredSession();
+state.token = stored.tok;
+state.user = stored.usr;
 
 function showToast(msg) {
   const t = $('toast');
@@ -246,24 +437,153 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
 }
 
-function saveCart() {
-  try { localStorage.setItem('nf_cart', JSON.stringify(state.cart)); } catch {}
-  $('cartCount').textContent = state.cart.reduce((s, x) => s + x.qty, 0);
-}
-
 function calcSub(price, days = 30, pct = 10) {
   const gross = price * days;
   const discount = Math.round(gross * pct / 100);
   return { days, pct, gross, discount, net: gross - discount };
 }
 
-function showView(v) {
+function updateFloatingCartBar() {
+  const count = state.cart.reduce((s, x) => s + x.qty, 0);
+  $('cartCount').textContent = count;
+  if (!count || state.view === 'account') {
+    $('floatingCartBar').classList.add('hidden');
+    return;
+  }
+  let total = 0;
+  state.cart.forEach(it => {
+    const p = state.products.find(x => x.id === it.id);
+    if (!p) return;
+    total += (it.plan === 'monthly' ? calcSub(p.price, p.sub_days || 30, p.sub_discount_pct ?? 10).net : p.price) * it.qty;
+  });
+  $('fcCount').textContent = `${count} item${count === 1 ? '' : 's'}`;
+  $('fcTotal').textContent = fmt(total);
+  $('floatingCartBar').classList.remove('hidden');
+}
+
+function saveCart() {
+  try { localStorage.setItem('nf_cart', JSON.stringify(state.cart)); } catch {}
+  updateFloatingCartBar();
+}
+
+function applyBranding() {
+  const s = state.store || {};
+  const bn = s.brand_name || 'Nutri Fruitips';
+  const tg = s.tagline || 'EAT HEALTHY • LIVE HAPPY';
+  const logo = s.logo_url || '/logo.jpg';
+
+  document.title = `${bn} — ${tg}`;
+  if ($('siteFavicon')) $('siteFavicon').href = logo;
+  ['hdrLogo', 'ftrLogo', 'authBoxLogo', 'popLogo'].forEach(id => {
+    if ($(id)) { $(id).src = logo; $(id).alt = bn; }
+  });
+  if ($('hdrBrandName')) $('hdrBrandName').textContent = bn;
+  if ($('hdrTagline')) $('hdrTagline').textContent = tg;
+  if ($('ftrBrandName')) $('ftrBrandName').textContent = bn;
+  if ($('ftrTagline')) $('ftrTagline').textContent = tg;
+  if (s.phones) {
+    $('footerPhones').innerHTML = `
+      <div>Call / WhatsApp: ${esc(s.phones.join(', '))}</div>
+      <div>Instagram: ${esc(s.instagram || '@nutri_fruitips_')}</div>
+      ${s.stall_address ? `<div>Stall: ${esc(s.stall_address)}</div>` : ''}
+    `;
+  }
+  syncAuthNotes();
+  syncPopAuthNotes();
+}
+
+function syncAuthNotes() {
+  const bn = state.store.brand_name || 'Nutri Fruitips';
+  if (state.authMode === 'register') {
+    $('regNameWrap').classList.remove('hidden');
+    $('authWelcomeBadge').textContent = 'New Member';
+    $('authHeading').textContent = `Welcome to ${bn}! 🌿`;
+    $('authSubtext').textContent = `Create your free account to order fresh bowls & sandwiches, save 10% on 30-day plans, and track every daily serving automatically.`;
+    $('authSubmitBtn').textContent = 'Create Account';
+    $('showRegBtn').className = 'flex-1 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm';
+    $('showLoginBtn').className = 'flex-1 py-2 rounded-lg font-medium text-[#53665A]';
+  } else {
+    $('regNameWrap').classList.add('hidden');
+    $('authWelcomeBadge').textContent = 'Welcome Back';
+    $('authHeading').textContent = 'Welcome Back! 👋';
+    $('authSubtext').textContent = 'Sign in with your mobile number to view your live 30-day calendar, orders, and reorder your favorites in one tap.';
+    $('authSubmitBtn').textContent = 'Log In';
+    $('showLoginBtn').className = 'flex-1 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm';
+    $('showRegBtn').className = 'flex-1 py-2 rounded-lg font-medium text-[#53665A]';
+  }
+}
+
+function syncPopAuthNotes() {
+  const bn = state.store.brand_name || 'Nutri Fruitips';
+  if (state.popAuthMode === 'register') {
+    $('popNameWrap').classList.remove('hidden');
+    $('popWelcomeBadge').textContent = 'Welcome';
+    $('popHeading').textContent = `Welcome to ${bn}! 🌿`;
+    $('popSubtext').textContent = 'Create your free account to order fresh items, unlock 10% OFF on 30-day plans, and track every daily serving automatically.';
+    $('popSubmitBtn').textContent = 'Create Free Account';
+    $('popShowRegBtn').className = 'flex-1 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm';
+    $('popShowLoginBtn').className = 'flex-1 py-2 rounded-lg font-medium text-[#53665A]';
+  } else {
+    $('popNameWrap').classList.add('hidden');
+    $('popWelcomeBadge').textContent = 'Welcome Back';
+    $('popHeading').textContent = 'Welcome Back! 👋';
+    $('popSubtext').textContent = 'Sign in with your mobile number to access your 30-day calendar, past orders, and faster checkout.';
+    $('popSubmitBtn').textContent = 'Log In';
+    $('popShowLoginBtn').className = 'flex-1 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm';
+    $('popShowRegBtn').className = 'flex-1 py-2 rounded-lg font-medium text-[#53665A]';
+  }
+}
+
+function openAuthModal(preferredMode = null) {
+  if (state.token && state.user) {
+    showView('account');
+    return;
+  }
+  const hasAcct = (() => { try { return localStorage.getItem('nf_has_account') === '1'; } catch { return false; } })();
+  state.popAuthMode = preferredMode || (hasAcct ? 'login' : 'register');
+  $('popAuthErr').classList.add('hidden');
+  syncPopAuthNotes();
+  $('authModal').classList.remove('hidden');
+}
+
+function closeAuthModal(markDismissed = true) {
+  $('authModal').classList.add('hidden');
+  if (markDismissed) {
+    try { sessionStorage.setItem('nf_auth_popup_dismissed', '1'); } catch {}
+  }
+}
+
+function showView(v, pushHist = true) {
   state.view = v;
   $('homeView').classList.toggle('hidden', v !== 'home');
+  $('categoryView').classList.toggle('hidden', v !== 'category');
   $('accountView').classList.toggle('hidden', v !== 'account');
-  if (v === 'account' && state.token) loadProfile();
+  if (v === 'account') {
+    syncAuthNotes();
+    if (state.token) loadProfile();
+  }
+  if (v === 'category') renderCategoryView();
+  updateFloatingCartBar();
+  if (pushHist) {
+    try { history.pushState({ view: v, category: state.category }, ''); } catch {}
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+window.addEventListener('popstate', (ev) => {
+  const st = ev.state;
+  if (st && st.view === 'category') {
+    state.category = st.category || 'All';
+    showView('category', false);
+  } else if (st && st.view === 'account') {
+    showView('account', false);
+  } else {
+    state.category = 'All';
+    showView('home', false);
+    renderCategoryCircles();
+    renderProducts();
+  }
+});
 
 async function api(path, body) {
   const r = await fetch('/.netlify/functions/' + path, body ? {
@@ -271,41 +591,224 @@ async function api(path, body) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body)
   } : undefined);
-  const d = await r.json();
-  if (!r.ok) throw new Error(d.error || 'Request failed');
+  let d = {};
+  try { d = await r.json(); } catch {}
+  if (!r.ok) {
+    const err = new Error(d.error || 'Request failed');
+    err.status = r.status;
+    throw err;
+  }
   return d;
 }
 
-function renderCategoryCircles() {
-  const cats = ['All', ...new Set(state.products.map(p => p.category))];
+function getManagedCategories() {
+  if (Array.isArray(state.store.categories) && state.store.categories.length) {
+    return state.store.categories.filter(c => c.active !== false);
+  }
   const imgs = state.store.category_images || {};
-  $('categoryCircles').innerHTML = cats.map(c => {
-    const active = state.category === c;
-    const customImg = imgs[c];
-    const isAll = c === 'All';
-    const circleInner = isAll
+  return [...new Set(state.products.map(p => p.category))].map((name, i) => ({
+    id: 'cat-' + i,
+    name,
+    short_label: name.replace(/^Nutri\s+/i, ''),
+    description: 'Freshly prepared with wholesome ingredients.',
+    icon: CAT_ICONS[name] || '🍃',
+    image: imgs[name] || '',
+    active: true
+  }));
+}
+
+function renderCategoryCircles() {
+  const managed = getManagedCategories();
+  const list = [{ id: 'all', name: 'All', short_label: 'All Menu', icon: '', image: '', isAll: true }, ...managed];
+
+  $('categoryCircles').innerHTML = list.map(c => {
+    const active = state.view === 'category' && state.category === c.name;
+    const circleInner = c.isAll
       ? CAT_ICONS['All']
-      : (customImg
-          ? `<img src="${customImg}" alt="${c}" class="w-full h-full object-cover" />`
-          : `<span class="text-2xl">${CAT_ICONS[c] || '🍃'}</span>`);
-    const circleBg = isAll
+      : (c.image
+          ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" class="w-full h-full object-cover" />`
+          : `<span class="text-2xl">${esc(c.icon || CAT_ICONS[c.name] || '🍃')}</span>`);
+    const circleBg = c.isAll
       ? 'nf-green border-[#134632]'
       : (active ? 'bg-[#F4ECE0] border-[#134632] ring-2 ring-[#134632]/30' : 'bg-[#F6EFE3] border-[#E0D4BF]');
     return `
-      <button data-cat="${c}" class="cat-circle flex flex-col items-center gap-1.5 shrink-0 w-[76px] group">
-        <div class="w-16 h-16 rounded-full border-2 overflow-hidden flex items-center justify-center shadow-sm transition group-hover:scale-105 ${circleBg}">
+      <button data-cat="${esc(c.name)}" class="cat-circle flex flex-col items-center gap-1.5 shrink-0 w-[78px] group">
+        <div class="w-16 h-16 rounded-full border-2 overflow-hidden flex items-center justify-center shadow-sm transition duration-200 group-hover:scale-105 group-hover:border-[#134632] ${circleBg}">
           ${circleInner}
         </div>
-        <span class="text-[11px] leading-tight text-center ${active ? 'font-bold nf-green-text' : 'font-medium text-[#3C4F43]'}">${c.replace('Nutri ', '')}</span>
+        <span class="text-[11px] leading-tight text-center ${active ? 'font-bold nf-green-text' : 'font-medium text-[#3C4F43]'}">${esc(c.short_label || c.name.replace(/^Nutri\s+/i, ''))}</span>
       </button>
     `;
   }).join('');
 
   document.querySelectorAll('.cat-circle').forEach(b => b.addEventListener('click', () => {
     state.category = b.dataset.cat;
-    renderCategoryCircles();
-    renderProducts();
+    state.catFilter = 'all';
+    state.catSort = 'featured';
+    state.catSearch = '';
+    if ($('catSearchInput')) $('catSearchInput').value = '';
+    if ($('catSortSelect')) $('catSortSelect').value = 'featured';
+    showView('category');
   }));
+}
+
+function renderProductCard(p) {
+  const plan = state.planByProduct[p.id] || 'single';
+  const sub = calcSub(p.price, p.sub_days || 30, p.sub_discount_pct ?? 10);
+  const img = p.images && p.images[0];
+  const outOfStock = p.stock !== null && p.stock !== undefined && Number(p.stock) <= 0;
+  const specs = Object.entries(p.specs || {}).map(([k, v]) =>
+    `<span class="text-[11px] bg-[#F4ECE0] text-[#354A3E] px-2 py-0.5 rounded-md font-medium">${esc(k)}: ${esc(v)}</span>`
+  ).join('');
+
+  return `
+    <div class="bg-white rounded-2xl border border-[#E4D8C4] overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+      <div class="relative aspect-[16/10] bg-[#F6EFE3] border-b border-[#EAE0CF] flex items-center justify-center overflow-hidden">
+        ${img
+          ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy" class="w-full h-full object-cover" />`
+          : `<div class="text-center px-4">
+               <div class="w-11 h-11 mx-auto rounded-full bg-white/80 border border-[#DFD2BC] flex items-center justify-center nf-green-text font-brand font-bold text-base">NF</div>
+               <div class="mt-1.5 text-[11px] font-medium text-[#6C7F73]">Photo coming soon</div>
+             </div>`
+        }
+        <span class="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-wider font-bold bg-white/95 nf-green-text px-2.5 py-1 rounded-full border border-[#DFD2BC]">${esc(p.category)}</span>
+        ${outOfStock
+          ? `<span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-red-600 text-white px-2.5 py-1 rounded-full">Out of Stock</span>`
+          : (p.bestseller ? `<span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-amber-500 text-white px-2.5 py-1 rounded-full">★ Bestseller</span>` : '')
+        }
+      </div>
+
+      <div class="p-4 flex-1 flex flex-col">
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="font-brand text-lg font-bold nf-green-text leading-snug">${esc(p.name)}</h3>
+          <div class="text-right shrink-0">
+            <div class="text-lg font-bold nf-green-text">${fmt(plan === 'monthly' ? sub.net : p.price)}</div>
+            ${plan === 'monthly' ? `<div class="text-[11px] text-[#7A8A80] line-through">${fmt(sub.gross)}</div>` : `<div class="text-[11px] text-[#6A7B71]">per serving</div>`}
+          </div>
+        </div>
+        ${p.description ? `<p class="mt-1.5 text-xs text-[#54675C] leading-relaxed">${esc(p.description)}</p>` : ''}
+        ${specs ? `<div class="mt-2.5 flex flex-wrap gap-1.5">${specs}</div>` : ''}
+
+        ${p.sub_enabled !== false ? `
+          <div class="mt-4 bg-[#F7F1E7] p-1 rounded-xl border border-[#E6DAC6] grid grid-cols-2 gap-1 text-xs">
+            <button data-plan-id="${esc(p.id)}" data-plan="single" class="plan-toggle py-1.5 rounded-lg font-semibold ${plan === 'single' ? 'bg-white nf-green-text shadow-sm' : 'text-[#54675C]'}">
+              Single • ${fmt(p.price)}
+            </button>
+            <button data-plan-id="${esc(p.id)}" data-plan="monthly" class="plan-toggle py-1.5 rounded-lg font-semibold ${plan === 'monthly' ? 'nf-green text-white shadow-sm' : 'text-[#54675C]'}">
+              ${sub.days}-Day • ${sub.pct}% OFF
+            </button>
+          </div>
+          ${plan === 'monthly' ? `
+            <div class="mt-2 text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-3 py-2">
+              <strong>30-Day Pass:</strong> ${sub.days} × ${fmt(p.price)} = ${fmt(sub.gross)} − ${sub.pct}% = <strong>${fmt(sub.net)}/-</strong> (Save ${fmt(sub.discount)})
+            </div>
+          ` : ''}
+        ` : ''}
+
+        <div class="mt-auto pt-4">
+          <button data-add-id="${esc(p.id)}" ${outOfStock ? 'disabled' : ''} class="add-cart-btn w-full ${outOfStock ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'nf-green hover:bg-[#0C3122] text-white'} font-semibold py-2.5 rounded-xl text-sm transition">
+            ${outOfStock ? 'Currently Out of Stock' : (plan === 'monthly' ? `Subscribe (${sub.days} Days) — ${fmt(sub.net)}` : `Add to Cart — ${fmt(p.price)}`)}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function bindProductCardEvents(container) {
+  container.querySelectorAll('.plan-toggle').forEach(btn => btn.addEventListener('click', () => {
+    state.planByProduct[btn.dataset.planId] = btn.dataset.plan;
+    if (state.view === 'category') renderCategoryProducts();
+    else renderProducts();
+  }));
+  container.querySelectorAll('.add-cart-btn').forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.dataset.addId;
+    const plan = state.planByProduct[id] || 'single';
+    const ex = state.cart.find(x => x.id === id && x.plan === plan);
+    if (ex) ex.qty = Math.min(30, ex.qty + 1);
+    else state.cart.push({ id, plan, qty: 1 });
+    saveCart();
+    showToast(plan === 'monthly' ? 'Added 30-Day Monthly Plan to cart!' : 'Added to cart!');
+  }));
+}
+
+function renderCategoryView() {
+  const managed = getManagedCategories();
+  const isAll = state.category === 'All';
+  const catObj = isAll ? null : managed.find(c => c.name === state.category);
+
+  $('catHeroTitle').textContent = isAll ? 'Complete Fresh Menu' : (catObj ? catObj.name : state.category);
+  $('catHeroDesc').textContent = isAll
+    ? 'Explore our entire fresh-made menu — every bowl, sandwich, shake, coffee & daily 30-day nutrition plan.'
+    : (catObj?.description || 'Freshly prepared with wholesome ingredients — switch any item to a 30-Day Monthly Plan to save 10%.');
+
+  const heroBg = $('catHeroBg');
+  if (catObj && catObj.image) {
+    heroBg.style.backgroundImage = `url("${catObj.image}")`;
+    heroBg.classList.remove('hidden');
+  } else {
+    heroBg.style.backgroundImage = '';
+    heroBg.classList.add('hidden');
+  }
+
+  $('catHeroAvatar').innerHTML = isAll
+    ? CAT_ICONS['All']
+    : (catObj?.image
+        ? `<img src="${esc(catObj.image)}" alt="${esc(catObj.name)}" class="w-full h-full object-cover" />`
+        : `<span class="text-3xl">${esc(catObj?.icon || CAT_ICONS[state.category] || '🍃')}</span>`);
+
+  // Quick category switcher pills
+  const pillItems = [{ name: 'All', short_label: 'All Menu', icon: '✨' }, ...managed];
+  $('catSwitcherPills').innerHTML = pillItems.map(c => {
+    const active = state.category === c.name;
+    return `
+      <button data-sw-cat="${esc(c.name)}" class="cat-sw-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 ${
+        active
+          ? 'nf-green text-white border-[#134632] shadow-sm'
+          : 'bg-white text-[#35493D] border-[#DFD2BC] hover:bg-[#F4ECE0]'
+      }">
+        ${c.image ? `<img src="${esc(c.image)}" class="w-4 h-4 rounded-full object-cover" />` : `<span>${esc(c.icon || '🍃')}</span>`}
+        <span>${esc(c.short_label || c.name.replace(/^Nutri\s+/i, ''))}</span>
+      </button>
+    `;
+  }).join('');
+
+  document.querySelectorAll('.cat-sw-pill').forEach(b => b.addEventListener('click', () => {
+    state.category = b.dataset.swCat;
+    renderCategoryView();
+  }));
+
+  document.querySelectorAll('.cat-filter-btn').forEach(b => {
+    b.className = b.dataset.cf === state.catFilter
+      ? 'cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold nf-green text-white'
+      : 'cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6EFE3] text-[#35493D] hover:bg-[#ECE1CE]';
+  });
+
+  renderCategoryProducts();
+}
+
+function renderCategoryProducts() {
+  const q = state.catSearch.trim().toLowerCase();
+  let list = state.products.filter(p => {
+    if (state.category !== 'All' && p.category !== state.category) return false;
+    if (state.catFilter === 'bestseller' && !p.bestseller) return false;
+    if (state.catFilter === 'monthly' && p.sub_enabled === false) return false;
+    if (q && !(p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if (state.catSort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
+  else if (state.catSort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
+
+  $('catHeroCount').textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
+
+  const grid = $('catProductGrid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-[#E2D6C3] text-center py-12 px-4 text-sm text-[#5A6C61]">No items match this filter yet. Try switching filters or browsing another category.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(renderProductCard).join('');
+  bindProductCardEvents(grid);
 }
 
 function renderOffers() {
@@ -326,12 +829,12 @@ function renderOffers() {
     return `
       <div class="snap-start shrink-0 w-[86%] sm:w-[420px] rounded-3xl p-5 sm:p-6 shadow-md flex flex-col justify-between min-h-[178px] ${cardCls}">
         <div>
-          <div class="text-[10px] font-bold uppercase tracking-[0.2em] ${badgeCls}">${o.badge || 'OFFER'}</div>
-          <h3 class="font-brand text-2xl sm:text-3xl font-bold mt-1.5 leading-tight">${o.title}</h3>
-          <p class="text-xs sm:text-sm mt-2 leading-relaxed ${descCls}">${o.desc || ''}</p>
+          <div class="text-[10px] font-bold uppercase tracking-[0.2em] ${badgeCls}">${esc(o.badge || 'OFFER')}</div>
+          <h3 class="font-brand text-2xl sm:text-3xl font-bold mt-1.5 leading-tight">${esc(o.title)}</h3>
+          <p class="text-xs sm:text-sm mt-2 leading-relaxed ${descCls}">${esc(o.desc || '')}</p>
         </div>
         <div class="mt-4">
-          <button data-offer-cta="${o.cta || 'Shop Now'}" class="offer-cta-btn px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition ${btnCls}">${o.cta || 'Shop Now'}</button>
+          <button data-offer-cta="${esc(o.cta || 'Shop Now')}" class="offer-cta-btn px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition ${btnCls}">${esc(o.cta || 'Shop Now')}</button>
         </div>
       </div>
     `;
@@ -341,16 +844,18 @@ function renderOffers() {
     $('menuSection').scrollIntoView({ behavior: 'smooth' });
   }));
 
-  // Gentle auto-run carousel
   clearInterval(state.offerTimer);
   if (offers.length > 1) {
     const track = $('offersTrack');
-    let paused = false;
-    track.addEventListener('touchstart', () => { paused = true; }, { passive: true });
-    track.addEventListener('mouseenter', () => { paused = true; });
-    track.addEventListener('mouseleave', () => { paused = false; });
+    if (!state.offerListenersBound) {
+      state.offerListenersBound = true;
+      window._offerPaused = false;
+      track.addEventListener('touchstart', () => { window._offerPaused = true; }, { passive: true });
+      track.addEventListener('mouseenter', () => { window._offerPaused = true; });
+      track.addEventListener('mouseleave', () => { window._offerPaused = false; });
+    }
     state.offerTimer = setInterval(() => {
-      if (paused || state.view !== 'home') return;
+      if (window._offerPaused || state.view !== 'home') return;
       const step = track.firstElementChild ? track.firstElementChild.offsetWidth + 14 : 320;
       if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 10) track.scrollTo({ left: 0, behavior: 'smooth' });
       else track.scrollBy({ left: step, behavior: 'smooth' });
@@ -358,7 +863,7 @@ function renderOffers() {
   }
 }
 
-function renderSubTrackerCard(sub, compact = false) {
+function renderSubTrackerCard(sub) {
   const total = Number(sub.total_days) || 30;
   const log = Array.isArray(sub.days_log) ? sub.days_log : [];
   const byDay = {};
@@ -374,22 +879,22 @@ function renderSubTrackerCard(sub, compact = false) {
     let label = `D${d}`;
     if (rec?.status === 'served') { cls = 'nf-green text-white border-[#134632] font-bold'; label = `✓${d}`; }
     else if (rec?.status === 'skipped') { cls = 'bg-amber-100 text-amber-900 border-amber-300'; label = `–${d}`; }
-    return `<div title="${rec ? `${rec.status} on ${rec.date || ''}` : 'Pending'}" class="rounded-lg border py-1 text-center text-[11px] ${cls}">${label}</div>`;
+    return `<div title="${esc(rec ? `${rec.status} on ${rec.date || ''}` : 'Pending')}" class="rounded-lg border py-1 text-center text-[11px] ${cls}">${label}</div>`;
   }).join('');
 
   return `
     <div class="bg-[#FBF8F2] border border-[#E2D6C3] rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <div class="text-[11px] font-mono font-bold text-[#5A6C61]">${sub.ref}</div>
-          <div class="font-brand text-lg font-bold nf-green-text">${sub.product_name}</div>
-          <div class="text-xs text-[#54675C]">${total}-Day Plan (${sub.discount_pct}% OFF) • ${fmt(sub.net_amount)} • Payment: <strong>${sub.payment_status}</strong></div>
+          <div class="text-[11px] font-mono font-bold text-[#5A6C61]">${esc(sub.ref)}</div>
+          <div class="font-brand text-lg font-bold nf-green-text">${esc(sub.product_name)}</div>
+          <div class="text-xs text-[#54675C]">${total}-Day Plan (${sub.discount_pct}% OFF) • ${fmt(sub.net_amount)} • Payment: <strong>${esc(sub.payment_status)}</strong></div>
         </div>
         <span class="text-xs font-semibold px-3 py-1 rounded-full ${
           sub.status === 'Active' ? 'bg-emerald-100 text-emerald-900' :
           sub.status === 'Completed' ? 'bg-blue-100 text-blue-900' :
           'bg-amber-100 text-amber-900'
-        }">${sub.status}</span>
+        }">${esc(sub.status)}</span>
       </div>
       <div>
         <div class="flex justify-between text-xs font-semibold text-[#364B3F] mb-1">
@@ -412,115 +917,45 @@ function renderHomeCalendar() {
     return;
   }
   $('homeCalendarWrap').classList.remove('hidden');
-  $('homeCalendarCards').innerHTML = activeSubs.map(s => renderSubTrackerCard(s, true)).join('');
+  $('homeCalendarCards').innerHTML = activeSubs.map(renderSubTrackerCard).join('');
 }
 
 function renderProducts() {
   const q = state.search.trim().toLowerCase();
   const list = state.products.filter(p => {
-    if (state.category !== 'All' && p.category !== state.category) return false;
     if (q && !(p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q))) return false;
     return true;
   });
 
-  $('menuHeading').textContent = state.category === 'All' ? 'Fresh Menu' : state.category;
+  $('menuHeading').textContent = q ? `Search Results for "${state.search.trim()}"` : 'Fresh Menu';
   $('itemCountBadge').textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
 
+  const grid = $('productGrid');
   if (!list.length) {
-    $('productGrid').innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[#5A6C61]">No menu items match your search.</div>`;
+    grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[#5A6C61]">No menu items match your search.</div>`;
     return;
   }
-
-  $('productGrid').innerHTML = list.map(p => {
-    const plan = state.planByProduct[p.id] || 'single';
-    const sub = calcSub(p.price, p.sub_days || 30, p.sub_discount_pct ?? 10);
-    const img = p.images && p.images[0];
-    const specs = Object.entries(p.specs || {}).map(([k, v]) =>
-      `<span class="text-[11px] bg-[#F4ECE0] text-[#354A3E] px-2 py-0.5 rounded-md font-medium">${k}: ${v}</span>`
-    ).join('');
-
-    return `
-      <div class="bg-white rounded-2xl border border-[#E4D8C4] overflow-hidden shadow-sm flex flex-col">
-        <div class="relative aspect-[16/10] bg-[#F6EFE3] border-b border-[#EAE0CF] flex items-center justify-center overflow-hidden">
-          ${img
-            ? `<img src="${img}" alt="${p.name}" class="w-full h-full object-cover" />`
-            : `<div class="text-center px-4">
-                 <div class="w-11 h-11 mx-auto rounded-full bg-white/80 border border-[#DFD2BC] flex items-center justify-center nf-green-text font-brand font-bold text-base">NF</div>
-                 <div class="mt-1.5 text-[11px] font-medium text-[#6C7F73]">Photo coming soon</div>
-               </div>`
-          }
-          <span class="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-wider font-bold bg-white/95 nf-green-text px-2.5 py-1 rounded-full border border-[#DFD2BC]">${p.category}</span>
-          ${p.bestseller ? `<span class="absolute top-2.5 right-2.5 text-[10px] font-bold bg-amber-500 text-white px-2.5 py-1 rounded-full">Bestseller</span>` : ''}
-        </div>
-
-        <div class="p-4 flex-1 flex flex-col">
-          <div class="flex items-start justify-between gap-2">
-            <h3 class="font-brand text-lg font-bold nf-green-text leading-snug">${p.name}</h3>
-            <div class="text-right shrink-0">
-              <div class="text-lg font-bold nf-green-text">${fmt(plan === 'monthly' ? sub.net : p.price)}</div>
-              ${plan === 'monthly' ? `<div class="text-[11px] text-[#7A8A80] line-through">${fmt(sub.gross)}</div>` : `<div class="text-[11px] text-[#6A7B71]">per serving</div>`}
-            </div>
-          </div>
-          ${p.description ? `<p class="mt-1.5 text-xs text-[#54675C] leading-relaxed">${p.description}</p>` : ''}
-          ${specs ? `<div class="mt-2.5 flex flex-wrap gap-1.5">${specs}</div>` : ''}
-
-          ${p.sub_enabled !== false ? `
-            <div class="mt-4 bg-[#F7F1E7] p-1 rounded-xl border border-[#E6DAC6] grid grid-cols-2 gap-1 text-xs">
-              <button data-plan-id="${p.id}" data-plan="single" class="plan-toggle py-1.5 rounded-lg font-semibold ${plan === 'single' ? 'bg-white nf-green-text shadow-sm' : 'text-[#54675C]'}">
-                Single • ${fmt(p.price)}
-              </button>
-              <button data-plan-id="${p.id}" data-plan="monthly" class="plan-toggle py-1.5 rounded-lg font-semibold ${plan === 'monthly' ? 'nf-green text-white shadow-sm' : 'text-[#54675C]'}">
-                ${sub.days}-Day • ${sub.pct}% OFF
-              </button>
-            </div>
-            ${plan === 'monthly' ? `
-              <div class="mt-2 text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-3 py-2">
-                <strong>30-Day Pass:</strong> ${sub.days} × ${fmt(p.price)} = ${fmt(sub.gross)} − ${sub.pct}% = <strong>${fmt(sub.net)}/-</strong> (Save ${fmt(sub.discount)})
-              </div>
-            ` : ''}
-          ` : ''}
-
-          <div class="mt-auto pt-4">
-            <button data-add-id="${p.id}" class="add-cart-btn w-full nf-green hover:bg-[#0C3122] text-white font-semibold py-2.5 rounded-xl text-sm transition">
-              ${plan === 'monthly' ? `Subscribe (${sub.days} Days) — ${fmt(sub.net)}` : `Add to Cart — ${fmt(p.price)}`}
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  document.querySelectorAll('.plan-toggle').forEach(btn => btn.addEventListener('click', () => {
-    state.planByProduct[btn.dataset.planId] = btn.dataset.plan;
-    renderProducts();
-  }));
-  document.querySelectorAll('.add-cart-btn').forEach(btn => btn.addEventListener('click', () => {
-    const id = btn.dataset.addId;
-    const plan = state.planByProduct[id] || 'single';
-    const ex = state.cart.find(x => x.id === id && x.plan === plan);
-    if (ex) ex.qty = Math.min(30, ex.qty + 1);
-    else state.cart.push({ id, plan, qty: 1 });
-    saveCart();
-    showToast(plan === 'monthly' ? 'Added 30-Day Monthly Plan to cart!' : 'Added to cart!');
-  }));
+  grid.innerHTML = list.map(renderProductCard).join('');
+  bindProductCardEvents(grid);
 }
 
 function renderCartDrawer() {
   const body = $('cartBody');
   const footer = $('cartFooter');
+  const bn = state.store.brand_name || 'Nutri Fruitips';
 
   if (state.lastOrder) {
     const o = state.lastOrder;
     body.innerHTML = `
       <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
         <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Order Placed Successfully</div>
-        <div class="font-brand text-2xl font-bold nf-green-text mt-1">Ref: ${o.ref}</div>
+        <div class="font-brand text-2xl font-bold nf-green-text mt-1">Ref: ${esc(o.ref)}</div>
         <div class="text-xs text-[#3C5044] mt-1">Total: <strong>${fmt(o.total)}</strong> • ${o.payment_method === 'online' ? 'Online UPI' : 'Pay at Stall'}</div>
       </div>
       ${o.subscriptions && o.subscriptions.length ? `
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 space-y-1">
           <div class="font-bold text-sm">30-Day Subscription Calendar Added!</div>
-          ${o.subscriptions.map(s => `<div>• <strong>${s.product_name}</strong> — Pass <span class="font-mono font-bold">${s.ref}</span></div>`).join('')}
+          ${o.subscriptions.map(s => `<div>• <strong>${esc(s.product_name)}</strong> — Pass <span class="font-mono font-bold">${esc(s.ref)}</span></div>`).join('')}
           <div class="pt-1">Your 30-day calendar is now live on your Home Page and Account!</div>
         </div>
       ` : ''}
@@ -528,9 +963,9 @@ function renderCartDrawer() {
         <div class="bg-white border border-[#E2D6C3] rounded-2xl p-4 text-center space-y-3">
           <div class="font-semibold text-sm nf-green-text">Scan UPI QR to Pay ${fmt(o.pay.amount)}</div>
           <div class="inline-block p-2 bg-white border border-[#E4D8C4] rounded-xl">${o.pay.qr}</div>
-          <div class="text-xs text-[#54675C]">UPI ID: <strong class="font-mono">${o.pay.upi_id}</strong> (${o.pay.upi_name})</div>
+          <div class="text-xs text-[#54675C]">UPI ID: <strong class="font-mono">${esc(o.pay.upi_id)}</strong> (${esc(o.pay.upi_name)})</div>
           <div class="flex gap-2 justify-center">
-            <a href="${o.pay.link}" class="nf-green text-white text-xs font-semibold px-4 py-2 rounded-xl">Open UPI App</a>
+            <a href="${esc(o.pay.link)}" class="nf-green text-white text-xs font-semibold px-4 py-2 rounded-xl">Open UPI App</a>
             <button id="copyUpiBtn" class="border border-[#D8CBB5] text-xs font-semibold px-3 py-2 rounded-xl hover:bg-[#F4ECE0]">Copy UPI ID</button>
           </div>
           <form id="utrForm" class="pt-3 border-t border-[#EEE4D3] text-left space-y-2">
@@ -544,7 +979,7 @@ function renderCartDrawer() {
         </div>
       ` : `
         <div class="bg-white border border-[#E2D6C3] rounded-2xl p-4 text-sm text-[#3E5146]">
-          Show Order Ref <strong>${o.ref}</strong> at the <strong>Nutri Fruitips Stall</strong> to pay <strong>${fmt(o.total)}</strong>.
+          Show Order Ref <strong>${esc(o.ref)}</strong> at the <strong>${esc(bn)} Stall</strong> to pay <strong>${fmt(o.total)}</strong>.
         </div>
       `}
     `;
@@ -589,8 +1024,8 @@ function renderCartDrawer() {
     return `
       <div class="bg-white rounded-xl border border-[#E4D8C4] p-3 flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <div class="font-semibold text-sm nf-green-text truncate">${p.name}</div>
-          <div class="text-[11px] text-[#5C6E63]">${lineLabel} • ${fmt(unitNet)}</div>
+          <div class="font-semibold text-sm nf-green-text truncate">${esc(p.name)}</div>
+          <div class="text-[11px] text-[#5C6E63]">${esc(lineLabel)} • ${fmt(unitNet)}</div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button data-qidx="${idx}" data-d="-1" class="qty-btn w-7 h-7 rounded-lg border border-[#D8CBB5] font-bold text-sm">−</button>
@@ -622,14 +1057,14 @@ function renderCartDrawer() {
           <div class="font-semibold text-sm nf-green-text">Customer &amp; Payment</div>
           <span class="text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold">Logged In</span>
         </div>
-        <input id="chkName" type="text" required value="${state.user.name}" class="w-full px-3 py-2 rounded-xl border border-[#D8CBB5] text-sm" />
-        <input id="chkMobile" type="tel" maxlength="10" required readonly value="${state.user.mobile}" class="w-full px-3 py-2 rounded-xl border border-[#D8CBB5] bg-[#F7F1E7] text-[#4C5F53] text-sm" />
+        <input id="chkName" type="text" required value="${esc(state.user.name)}" class="w-full px-3 py-2 rounded-xl border border-[#D8CBB5] text-sm" />
+        <input id="chkMobile" type="tel" maxlength="10" required readonly value="${esc(state.user.mobile)}" class="w-full px-3 py-2 rounded-xl border border-[#D8CBB5] bg-[#F7F1E7] text-[#4C5F53] text-sm" />
         <input id="chkNotes" type="text" placeholder="Any preference (e.g. less sweet, pickup time)" class="w-full px-3 py-2 rounded-xl border border-[#D8CBB5] text-sm" />
         <div class="space-y-2 pt-1">
           <div class="text-xs font-semibold text-[#46594E]">Payment Method</div>
           <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#D8CBB5] cursor-pointer text-sm">
             <input type="radio" name="payMethod" value="stall" checked class="accent-[#134632]" />
-            <div><div class="font-semibold">Pay at Stall</div><div class="text-[11px] text-[#5C6E63]">Pay cash or scan at Nutri Fruitips counter</div></div>
+            <div><div class="font-semibold">Pay at Stall</div><div class="text-[11px] text-[#5C6E63]">Pay cash or scan at ${esc(bn)} counter</div></div>
           </label>
           <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-[#D8CBB5] cursor-pointer text-sm ${state.store.online_upi_enabled ? '' : 'opacity-60'}">
             <input type="radio" name="payMethod" value="online" ${state.store.online_upi_enabled ? '' : 'disabled'} class="accent-[#134632]" />
@@ -654,8 +1089,7 @@ function renderCartDrawer() {
   if ($('cartLoginPromptBtn')) {
     $('cartLoginPromptBtn').addEventListener('click', () => {
       $('cartOverlay').classList.add('hidden');
-      showView('account');
-      showToast('Log in or register to complete your order');
+      openAuthModal();
     });
   }
 
@@ -689,6 +1123,15 @@ function renderCartDrawer() {
   }
 }
 
+function renderLoggedInUI() {
+  if (!state.user) return;
+  $('topAuthLabel').textContent = state.user.name.split(' ')[0];
+  $('authBox').classList.add('hidden');
+  $('profileBox').classList.remove('hidden');
+  $('profileName').textContent = state.user.name;
+  $('profileMobile').textContent = '+91 ' + state.user.mobile;
+}
+
 async function loadProfile() {
   if (!state.token) {
     state.user = null;
@@ -700,19 +1143,18 @@ async function loadProfile() {
     renderHomeCalendar();
     return;
   }
+  if (state.user) renderLoggedInUI();
+
   try {
     const me = await api('customer', { action: 'me', token: state.token });
-    state.user = { name: me.name, mobile: me.mobile };
+    const nextToken = me.token || state.token;
+    saveSession(nextToken, { name: me.name, mobile: me.mobile });
     state.orders = me.orders || [];
     state.subscriptions = me.subscriptions || [];
-    $('topAuthLabel').textContent = me.name.split(' ')[0];
-    $('authBox').classList.add('hidden');
-    $('profileBox').classList.remove('hidden');
-    $('profileName').textContent = me.name;
-    $('profileMobile').textContent = '+91 ' + me.mobile;
+    renderLoggedInUI();
 
     $('mySubsList').innerHTML = state.subscriptions.length
-      ? state.subscriptions.map(s => renderSubTrackerCard(s)).join('')
+      ? state.subscriptions.map(renderSubTrackerCard).join('')
       : `<div class="bg-white rounded-2xl border border-[#E2D6C3] p-5 text-sm text-[#5A6C61]">No 30-day subscriptions yet. Pick any item from the Menu and choose the 30-Day Plan!</div>`;
 
     $('myOrdersList').innerHTML = state.orders.length
@@ -720,23 +1162,23 @@ async function loadProfile() {
         <div class="bg-white rounded-2xl border border-[#E2D6C3] p-4 space-y-2.5 text-sm">
           <div class="flex flex-wrap justify-between gap-2">
             <div>
-              <div class="font-bold nf-green-text">${o.ref} • ${fmt(o.amount)}</div>
-              <div class="text-xs text-[#5A6C61]">${new Date(o.created_at).toLocaleString('en-IN')} • ${o.payment_method === 'online' ? 'Online UPI' : 'Pay at Stall'} ${o.utr ? '• UTR: ' + o.utr : ''}</div>
+              <div class="font-bold nf-green-text">${esc(o.ref)} • ${fmt(o.amount)}</div>
+              <div class="text-xs text-[#5A6C61]">${new Date(o.created_at).toLocaleString('en-IN')} • ${o.payment_method === 'online' ? 'Online UPI' : 'Pay at Stall'} ${o.utr ? '• UTR: ' + esc(o.utr) : ''}</div>
             </div>
             <div class="flex gap-1.5 items-center text-xs">
-              <span class="px-2.5 py-1 rounded-full bg-[#F4ECE0] font-semibold">${o.order_status}</span>
-              <span class="px-2.5 py-1 rounded-full ${o.payment_status === 'Paid' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'} font-semibold">${o.payment_status}</span>
+              <span class="px-2.5 py-1 rounded-full bg-[#F4ECE0] font-semibold">${esc(o.order_status)}</span>
+              <span class="px-2.5 py-1 rounded-full ${o.payment_status === 'Paid' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'} font-semibold">${esc(o.payment_status)}</span>
             </div>
           </div>
           <div class="text-xs bg-[#F7F1E7] rounded-xl p-2.5 space-y-0.5">
-            ${(o.items || []).map(i => `<div>• ${i.name} × ${i.qty} (${i.plan === 'monthly' ? i.days + '-Day Plan' : 'Single'}) — ${fmt(i.price * i.qty)}</div>`).join('')}
+            ${(o.items || []).map(i => `<div>• ${esc(i.name)} × ${i.qty} (${i.plan === 'monthly' ? i.days + '-Day Plan' : 'Single'}) — ${fmt(i.price * i.qty)}</div>`).join('')}
           </div>
           ${o.pay ? `
             <div class="pt-2 border-t border-[#EEE4D3] text-center space-y-2">
               <div class="text-xs font-semibold nf-green-text">Pending Online Payment — Scan UPI QR (${fmt(o.pay.amount)})</div>
               <div class="inline-block p-2 border rounded-xl bg-white">${o.pay.qr}</div>
-              <div class="text-xs text-[#54675C]">UPI ID: <strong class="font-mono">${o.pay.upi_id}</strong></div>
-              <a href="${o.pay.link}" class="inline-block nf-green text-white text-xs font-semibold px-4 py-2 rounded-xl">Open UPI App</a>
+              <div class="text-xs text-[#54675C]">UPI ID: <strong class="font-mono">${esc(o.pay.upi_id)}</strong></div>
+              <a href="${esc(o.pay.link)}" class="inline-block nf-green text-white text-xs font-semibold px-4 py-2 rounded-xl">Open UPI App</a>
             </div>
           ` : ''}
         </div>
@@ -744,21 +1186,28 @@ async function loadProfile() {
       : `<div class="bg-white rounded-2xl border border-[#E2D6C3] p-5 text-sm text-[#5A6C61]">No orders placed yet.</div>`;
 
     renderHomeCalendar();
-  } catch {
-    state.token = null;
-    state.user = null;
-    try { localStorage.removeItem('nf_token'); } catch {}
-    $('topAuthLabel').textContent = 'Login / Register';
-    $('authBox').classList.remove('hidden');
-    $('profileBox').classList.add('hidden');
-    renderHomeCalendar();
+  } catch (err) {
+    // ONLY log out on explicit 401 Unauthorized — NEVER on network/timeout/500 errors!
+    if (err && err.status === 401) {
+      clearSession();
+      $('topAuthLabel').textContent = 'Login / Register';
+      $('authBox').classList.remove('hidden');
+      $('profileBox').classList.add('hidden');
+      renderHomeCalendar();
+    } else {
+      console.warn('Temporary network issue loading profile; keeping session active.');
+    }
   }
 }
 
-// Event Listeners
-$('brandHomeBtn').addEventListener('click', () => showView('home'));
+// --- EVENT LISTENERS ---
+$('brandHomeBtn').addEventListener('click', () => { state.category = 'All'; showView('home'); renderCategoryCircles(); });
 $('backToHomeBtn').addEventListener('click', () => showView('home'));
-$('topAuthBtn').addEventListener('click', () => showView('account'));
+$('catBackHomeBtn').addEventListener('click', () => { state.category = 'All'; showView('home'); renderCategoryCircles(); });
+$('topAuthBtn').addEventListener('click', () => {
+  if (state.token && state.user) showView('account');
+  else openAuthModal();
+});
 $('viewAllOrdersBtn').addEventListener('click', () => showView('account'));
 $('refreshAccountBtn').addEventListener('click', () => { loadProfile(); showToast('Refreshed!'); });
 
@@ -774,28 +1223,33 @@ $('searchInput').addEventListener('input', (e) => {
   if (state.view === 'home') renderProducts();
 });
 
+// Category View filters & sort
+document.querySelectorAll('.cat-filter-btn').forEach(b => b.addEventListener('click', () => {
+  state.catFilter = b.dataset.cf;
+  document.querySelectorAll('.cat-filter-btn').forEach(x => {
+    x.className = x.dataset.cf === state.catFilter
+      ? 'cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold nf-green text-white'
+      : 'cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6EFE3] text-[#35493D] hover:bg-[#ECE1CE]';
+  });
+  renderCategoryProducts();
+}));
+$('catSearchInput').addEventListener('input', (e) => { state.catSearch = e.target.value; renderCategoryProducts(); });
+$('catSortSelect').addEventListener('change', (e) => { state.catSort = e.target.value; renderCategoryProducts(); });
+
+// Cart & Floating Cart Bar
 $('cartOpenBtn').addEventListener('click', () => { renderCartDrawer(); $('cartOverlay').classList.remove('hidden'); });
+$('floatingCartBtn').addEventListener('click', () => { renderCartDrawer(); $('cartOverlay').classList.remove('hidden'); });
 $('cartCloseBtn').addEventListener('click', () => $('cartOverlay').classList.add('hidden'));
 $('cartOverlay').addEventListener('click', (e) => { if (e.target === $('cartOverlay')) $('cartOverlay').classList.add('hidden'); });
 
-$('showLoginBtn').addEventListener('click', () => {
-  state.authMode = 'login';
-  $('regNameWrap').classList.add('hidden');
-  $('authSubmitBtn').textContent = 'Log In';
-  $('showLoginBtn').className = 'flex-1 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm';
-  $('showRegBtn').className = 'flex-1 py-2 rounded-lg font-medium text-[#53665A]';
-});
-$('showRegBtn').addEventListener('click', () => {
-  state.authMode = 'register';
-  $('regNameWrap').classList.remove('hidden');
-  $('authSubmitBtn').textContent = 'Create Account';
-  $('showRegBtn').className = 'flex-1 py-2 rounded-lg font-semibold bg-white nf-green-text shadow-sm';
-  $('showLoginBtn').className = 'flex-1 py-2 rounded-lg font-medium text-[#53665A]';
-});
+// Account View Auth Toggle & Submit
+$('showLoginBtn').addEventListener('click', () => { state.authMode = 'login'; $('authErr').classList.add('hidden'); syncAuthNotes(); });
+$('showRegBtn').addEventListener('click', () => { state.authMode = 'register'; $('authErr').classList.add('hidden'); syncAuthNotes(); });
 
 $('authForm').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   $('authErr').classList.add('hidden');
+  const btn = $('authSubmitBtn'); btn.disabled = true;
   try {
     const res = await api('customer', {
       action: state.authMode,
@@ -803,23 +1257,74 @@ $('authForm').addEventListener('submit', async (ev) => {
       mobile: $('authMobile').value,
       password: $('authPass').value
     });
-    state.token = res.token;
-    try { localStorage.setItem('nf_token', res.token); } catch {}
-    showToast('Welcome, ' + res.name + '!');
+    saveSession(res.token, { name: res.name, mobile: res.mobile });
+    showToast(state.authMode === 'register' ? `Welcome to ${state.store.brand_name}, ${res.name}!` : `Welcome back, ${res.name}!`);
     await loadProfile();
     showView('home');
   } catch (e) {
     $('authErr').textContent = e.message;
     $('authErr').classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
   }
 });
 
+// Popup Modal Auth Toggle & Submit
+$('closeAuthModalBtn').addEventListener('click', () => closeAuthModal(true));
+$('popSkipBtn').addEventListener('click', () => closeAuthModal(true));
+$('authModal').addEventListener('click', (e) => { if (e.target === $('authModal')) closeAuthModal(true); });
+$('popShowRegBtn').addEventListener('click', () => { state.popAuthMode = 'register'; $('popAuthErr').classList.add('hidden'); syncPopAuthNotes(); });
+$('popShowLoginBtn').addEventListener('click', () => { state.popAuthMode = 'login'; $('popAuthErr').classList.add('hidden'); syncPopAuthNotes(); });
+
+$('popAuthForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  $('popAuthErr').classList.add('hidden');
+  const btn = $('popSubmitBtn'); btn.disabled = true;
+  try {
+    const res = await api('customer', {
+      action: state.popAuthMode,
+      name: $('popName').value,
+      mobile: $('popMobile').value,
+      password: $('popPass').value
+    });
+    saveSession(res.token, { name: res.name, mobile: res.mobile });
+    closeAuthModal(false);
+    showToast(state.popAuthMode === 'register' ? `Welcome to ${state.store.brand_name}, ${res.name}!` : `Welcome back, ${res.name}!`);
+    await loadProfile();
+  } catch (e) {
+    $('popAuthErr').textContent = e.message;
+    $('popAuthErr').classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// Change Password
+$('toggleChangePwBtn').addEventListener('click', () => {
+  $('changePwForm').classList.toggle('hidden');
+  $('cpMsg').classList.add('hidden');
+});
+$('changePwForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const msg = $('cpMsg');
+  msg.classList.add('hidden');
+  try {
+    const res = await api('customer', { action: 'change_password', token: state.token, old: $('cpOld').value, password: $('cpNew').value });
+    if (res.token) saveSession(res.token, state.user);
+    $('cpOld').value = ''; $('cpNew').value = '';
+    msg.className = 'text-xs rounded-lg px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200';
+    msg.textContent = 'Password updated successfully!';
+    msg.classList.remove('hidden');
+  } catch (e) {
+    msg.className = 'text-xs rounded-lg px-3 py-2 bg-red-50 text-red-700 border border-red-200';
+    msg.textContent = e.message;
+    msg.classList.remove('hidden');
+  }
+});
+
+// Explicit Logout Only
 $('logoutBtn').addEventListener('click', () => {
-  state.token = null;
-  state.user = null;
-  state.orders = [];
-  state.subscriptions = [];
-  try { localStorage.removeItem('nf_token'); } catch {}
+  clearSession();
   $('topAuthLabel').textContent = 'Login / Register';
   $('authBox').classList.remove('hidden');
   $('profileBox').classList.add('hidden');
@@ -830,22 +1335,27 @@ $('logoutBtn').addEventListener('click', () => {
 // Boot
 (async function init() {
   saveCart();
+  if (state.token && state.user) renderLoggedInUI();
   if (state.token) loadProfile();
+
   try {
     const data = await api('api');
     state.products = data.products || [];
-    state.store = data.store || state.store;
-    if (state.store.phones) {
-      $('footerPhones').innerHTML = `
-        <div>Call / WhatsApp: ${state.store.phones.join(', ')}</div>
-        <div>Instagram: ${state.store.instagram || '@nutri_fruitips_'}</div>
-        ${state.store.stall_address ? `<div>Stall: ${state.store.stall_address}</div>` : ''}
-      `;
-    }
+    state.store = { ...state.store, ...(data.store || {}) };
+    applyBranding();
     $('menuLoading').classList.add('hidden');
     renderCategoryCircles();
     renderOffers();
     renderProducts();
+    updateFloatingCartBar();
+
+    // Show Welcome / Register-Login popup automatically for new / logged-out visitors
+    const dismissed = (() => { try { return sessionStorage.getItem('nf_auth_popup_dismissed') === '1'; } catch { return false; } })();
+    if (!state.token && !dismissed) {
+      setTimeout(() => {
+        if (!state.token) openAuthModal();
+      }, 650);
+    }
   } catch (e) {
     $('menuLoading').textContent = 'Could not load menu. Please try refreshing.';
   }

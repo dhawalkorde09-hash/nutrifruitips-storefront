@@ -1,4 +1,4 @@
-const { sb, json, fail, handle, hashPw, checkPw, mkToken, custFromToken } = require('./_lib');
+const { sb, json, fail, handle, getSettings, buildUpiQr, hashPw, checkPw, mkToken, custFromToken } = require('./_lib');
 
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const pwOk = (p) => typeof p === 'string' && p.length >= 6 && p.length <= 100;
@@ -23,7 +23,7 @@ exports.handler = handle(async (e) => {
   }
 
   if (b.action === 'login') {
-    await wait(400);
+    await wait(350);
     const c = /^\d{10}$/.test(mobile) ? ((await sb(`nf_customers?mobile=eq.${mobile}&select=*`)).data || [])[0] : null;
     if (!c || typeof b.password !== 'string' || !checkPw(b.password.slice(0, 100), c.pass_salt, c.pass_hash)) {
       throw fail('Incorrect mobile number or password.');
@@ -35,20 +35,32 @@ exports.handler = handle(async (e) => {
   if (!c) return json(401, { error: 'Please log in again.' });
 
   if (b.action === 'me') {
-    const [ordersRes, subsRes] = await Promise.all([
-      sb(`nf_orders?or=(customer_id.eq.${c.id},mobile.eq.${c.mobile})&select=ref,order_status,payment_method,payment_status,total,final_amount,items,created_at&order=created_at.desc&limit=50`),
-      sb(`nf_subscriptions?or=(customer_id.eq.${c.id},mobile.eq.${c.mobile})&select=*&order=created_at.desc&limit=30`)
+    const [ordersRes, subsRes, settings] = await Promise.all([
+      sb(`nf_orders?or=(customer_id.eq.${c.id},mobile.eq.${c.mobile})&select=ref,order_status,payment_method,payment_status,utr,total,final_amount,items,created_at&order=created_at.desc&limit=50`),
+      sb(`nf_subscriptions?or=(customer_id.eq.${c.id},mobile.eq.${c.mobile})&select=*&order=created_at.desc&limit=30`),
+      getSettings()
     ]);
+
+    const rawOrders = Array.isArray(ordersRes.data) ? ordersRes.data : [];
+    const orders = await Promise.all(rawOrders.map(async (o) => {
+      const amt = +(o.final_amount ?? o.total);
+      let pay = null;
+      if (o.payment_method === 'online' && o.payment_status === 'Pending' && !['Cancelled', 'Completed'].includes(o.order_status) && settings.upi_id && amt > 0) {
+        pay = await buildUpiQr(settings.upi_id, settings.upi_name, amt, `NutriFruitips ${o.ref}`);
+      }
+      return { ...o, amount: amt, pay };
+    }));
+
     return json(200, {
       name: c.name,
       mobile: c.mobile,
-      orders: ordersRes.data || [],
-      subscriptions: subsRes.data || []
+      orders,
+      subscriptions: Array.isArray(subsRes.data) ? subsRes.data : []
     });
   }
 
   if (b.action === 'change_password') {
-    await wait(400);
+    await wait(350);
     if (typeof b.old !== 'string' || !checkPw(b.old.slice(0, 100), c.pass_salt, c.pass_hash)) {
       throw fail('Your current password is incorrect.');
     }

@@ -1,5 +1,35 @@
 const crypto = require('crypto');
 
+const DEFAULT_OFFERS = [
+  {
+    id: 'offer-monthly-10',
+    badge: 'MONTHLY NUTRITION PASS',
+    title: '30-Day Plan. 10% OFF.',
+    desc: 'Subscribe to any bowl, sandwich, shake or coffee for 30 days with live daily tracking.',
+    cta: 'Explore Plans',
+    theme: 'green',
+    active: true
+  },
+  {
+    id: 'offer-hp-bowls',
+    badge: 'HIGH PROTEIN',
+    title: '15g Protein Oats Bowls.',
+    desc: 'Freshly made Banana, Apple & Mix HP Oats Bowls — pay at stall or via instant UPI QR.',
+    cta: 'View Bowls',
+    theme: 'gold',
+    active: true
+  },
+  {
+    id: 'offer-fresh-daily',
+    badge: 'EAT HEALTHY • LIVE HAPPY',
+    title: 'Fuel Your Day Naturally.',
+    desc: 'Order online in seconds, skip the wait, and track every serving in your account.',
+    cta: 'Order Now',
+    theme: 'green',
+    active: true
+  }
+];
+
 const json = (c, b, h = {}) => ({
   statusCode: c,
   headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...h },
@@ -37,30 +67,14 @@ function quote(items, P) {
       subtotal += sub.gross * q;
       discount += sub.discount * q;
       lines.push({
-        id: p.id,
-        name: p.name,
-        plan: 'monthly',
-        unit_price: p.price,
-        days,
-        discount_pct: pct,
-        gross: sub.gross,
-        discount: sub.discount,
-        price: sub.net,
-        qty: q
+        id: p.id, name: p.name, plan: 'monthly', unit_price: p.price,
+        days, discount_pct: pct, gross: sub.gross, discount: sub.discount, price: sub.net, qty: q
       });
     } else {
       subtotal += p.price * q;
       lines.push({
-        id: p.id,
-        name: p.name,
-        plan: 'single',
-        unit_price: p.price,
-        days: 1,
-        discount_pct: 0,
-        gross: p.price,
-        discount: 0,
-        price: p.price,
-        qty: q
+        id: p.id, name: p.name, plan: 'single', unit_price: p.price,
+        days: 1, discount_pct: 0, gross: p.price, discount: 0, price: p.price, qty: q
       });
     }
   }
@@ -88,12 +102,13 @@ async function sb(path, opts = {}) {
 
 async function products(all) {
   const r = await sb('nf_products?select=*&order=sort.asc,id.asc' + (all ? '' : '&active=eq.true'));
-  return (r.data || []).map(x => ({ ...x.data, id: x.id, stock: x.stock, active: x.active, sort: x.sort }));
+  if (!Array.isArray(r.data)) throw new Error('Supabase products query failed: ' + JSON.stringify(r.data));
+  return r.data.map(x => ({ ...x.data, id: x.id, stock: x.stock, active: x.active, sort: x.sort }));
 }
 
 async function getSettings() {
   const r = await sb('nf_settings?key=eq.store&select=value');
-  const s = (r.data && r.data[0] && r.data[0].value) || {};
+  const s = (Array.isArray(r.data) && r.data[0] && r.data[0].value) || {};
   return {
     brand_name: s.brand_name || 'Nutri Fruitips',
     tagline: s.tagline || 'EAT HEALTHY • LIVE HAPPY',
@@ -103,14 +118,16 @@ async function getSettings() {
     instagram: s.instagram || '@nutri_fruitips_',
     stall_address: s.stall_address || 'Nutri Fruitips Fresh Bar',
     default_sub_days: Number(s.default_sub_days) || 30,
-    default_sub_discount: Number(s.default_sub_discount ?? 10)
+    default_sub_discount: Number(s.default_sub_discount ?? 10),
+    offers: Array.isArray(s.offers) && s.offers.length ? s.offers : DEFAULT_OFFERS,
+    category_images: (s.category_images && typeof s.category_images === 'object') ? s.category_images : {}
   };
 }
 
 async function buildUpiQr(upiId, upiName, amount, note) {
   if (!upiId || !(amount > 0)) return null;
   const link = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName || 'Nutri Fruitips')}&am=${Number(amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`;
-  const qr = await require('qrcode').toString(link, { type: 'svg', margin: 1, width: 240 });
+  const qr = await require('qrcode').toString(link, { type: 'svg', margin: 1, width: 220 });
   return { link, qr, upi_id: upiId, upi_name: upiName || 'Nutri Fruitips', amount: Number(amount), note };
 }
 
@@ -149,18 +166,6 @@ async function custFromToken(t) {
 }
 
 module.exports = {
-  quote,
-  calcSubPrice,
-  sb,
-  products,
-  getSettings,
-  buildUpiQr,
-  json,
-  fail,
-  handle,
-  crypto,
-  hashPw,
-  checkPw,
-  mkToken,
-  custFromToken
+  quote, calcSubPrice, sb, products, getSettings, buildUpiQr,
+  json, fail, handle, crypto, hashPw, checkPw, mkToken, custFromToken, DEFAULT_OFFERS
 };

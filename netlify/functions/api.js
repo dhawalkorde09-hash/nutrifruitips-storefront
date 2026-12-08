@@ -15,7 +15,9 @@ exports.handler = handle(async (e) => {
         phones: settings.phones,
         instagram: settings.instagram,
         stall_address: settings.stall_address,
-        online_upi_enabled: !!settings.upi_id
+        online_upi_enabled: !!settings.upi_id,
+        offers: (settings.offers || []).filter(o => o.active !== false),
+        category_images: settings.category_images || {}
       }
     }, { 'cache-control': 'public, max-age=15' });
   }
@@ -51,23 +53,17 @@ exports.handler = handle(async (e) => {
     const orderRef = mkRef('NF');
 
     const row = {
-      name,
-      mobile,
-      notes,
-      payment_method,
+      name, mobile, notes, payment_method,
       payment_status: 'Pending',
       order_status: 'Pending',
-      ...(cust && { customer_id: cust.id }),
+      customer_id: cust.id,
       ref: orderRef,
       idem_key: b.key,
       items: q.lines,
       subtotal: q.subtotal,
       discount: q.discount,
       total: q.total,
-      history: [{
-        at: new Date().toISOString(),
-        event: `Order placed (${payment_method === 'online' ? 'Online UPI' : 'Pay at Stall'})`
-      }]
+      history: [{ at: new Date().toISOString(), event: `Order placed (${payment_method === 'online' ? 'Online UPI' : 'Pay at Stall'})` }]
     };
 
     let r = await sb('nf_orders', { method: 'POST', body: JSON.stringify(row) });
@@ -84,28 +80,15 @@ exports.handler = handle(async (e) => {
             body: JSON.stringify({ stock: Math.max(0, p.stock - l.qty) })
           });
         }
-        // Automatically create a 30-day Subscription Tracker for every Monthly Subscription item!
         if (l.plan === 'monthly') {
           for (let i = 0; i < l.qty; i++) {
             const subRef = mkRef('NFS');
             const subRow = {
-              ref: subRef,
-              order_ref: orderRef,
-              ...(cust && { customer_id: cust.id }),
-              customer_name: name,
-              mobile,
-              product_id: l.id,
-              product_name: l.name,
-              unit_price: l.unit_price,
-              total_days: l.days,
-              discount_pct: l.discount_pct,
-              gross_amount: l.gross,
-              discount_amount: l.discount,
-              net_amount: l.price,
-              payment_method,
-              payment_status: 'Pending',
-              status: 'Pending Activation',
-              days_log: []
+              ref: subRef, order_ref: orderRef, customer_id: cust.id,
+              customer_name: name, mobile, product_id: l.id, product_name: l.name,
+              unit_price: l.unit_price, total_days: l.days, discount_pct: l.discount_pct,
+              gross_amount: l.gross, discount_amount: l.discount, net_amount: l.price,
+              payment_method, payment_status: 'Pending', status: 'Pending Activation', days_log: []
             };
             const sr = await sb('nf_subscriptions', { method: 'POST', body: JSON.stringify(subRow) });
             if (Array.isArray(sr.data) && sr.data[0]) createdSubs.push(sr.data[0]);
@@ -123,14 +106,9 @@ exports.handler = handle(async (e) => {
     }
 
     return json(200, {
-      ref: d.ref,
-      payment_method: d.payment_method,
-      payment_status: d.payment_status,
-      order_status: d.order_status,
-      lines: d.items,
-      subtotal: +d.subtotal,
-      discount: +d.discount,
-      total: +d.total,
+      ref: d.ref, payment_method: d.payment_method, payment_status: d.payment_status,
+      order_status: d.order_status, lines: d.items, subtotal: +d.subtotal,
+      discount: +d.discount, total: +d.total,
       customer: { name: d.name, mobile: d.mobile, notes: d.notes },
       subscriptions: createdSubs.map(s => ({ ref: s.ref, product_name: s.product_name, total_days: s.total_days, status: s.status })),
       pay
@@ -138,74 +116,17 @@ exports.handler = handle(async (e) => {
   }
 
   if (b.action === 'submit_utr') {
+    const cust = await custFromToken(b.token);
+    if (!cust) return json(401, { error: 'Please log in first.' });
     const ref = clean(b.ref, 20).toUpperCase();
-    const mobile = clean(b.mobile, 10);
     const utr = clean(b.utr, 40);
-    if (!/^[A-Z0-9]+$/.test(ref) || !/^\d{10}$/.test(mobile)) throw fail('Invalid order reference or mobile.');
+    if (!/^[A-Z0-9]+$/.test(ref)) throw fail('Invalid order reference.');
     if (utr.length < 6) throw fail('Please enter a valid UPI Transaction ID / UTR.');
-    const cur = ((await sb(`nf_orders?ref=eq.${ref}&mobile=eq.${mobile}&select=*`)).data || [])[0];
+    const cur = ((await sb(`nf_orders?ref=eq.${ref}&mobile=eq.${cust.mobile}&select=*`)).data || [])[0];
     if (!cur) throw fail('Order not found.');
     const history = [...(cur.history || []), { at: new Date().toISOString(), event: `Customer submitted UPI UTR: ${utr}` }];
     await sb(`nf_orders?id=eq.${cur.id}`, { method: 'PATCH', body: JSON.stringify({ utr, history }) });
     return json(200, { ok: true, utr });
-  }
-
-  if (b.action === 'lookup') {
-    const ref = clean(b.ref, 20).toUpperCase();
-    const mobile = clean(b.mobile, 10);
-    if (!/^\d{10}$/.test(mobile)) throw fail('Enter your 10-digit mobile number.');
-
-    const settings = await getSettings();
-    let order = null;
-    let subscriptions = [];
-
-    if (ref && ref.startsWith('NFS')) {
-      const sr = await sb(`nf_subscriptions?ref=eq.${ref}&mobile=eq.${mobile}&select=*`);
-      subscriptions = sr.data || [];
-      if (subscriptions[0]) {
-        const or = await sb(`nf_orders?ref=eq.${subscriptions[0].order_ref}&mobile=eq.${mobile}&select=*`);
-        order = (or.data || [])[0] || null;
-      }
-    } else if (ref) {
-      const or = await sb(`nf_orders?ref=eq.${ref}&mobile=eq.${mobile}&select=*`);
-      order = (or.data || [])[0] || null;
-      if (order) {
-        const sr = await sb(`nf_subscriptions?order_ref=eq.${order.ref}&mobile=eq.${mobile}&select=*&order=created_at.desc`);
-        subscriptions = sr.data || [];
-      }
-    } else {
-      // Allow lookup by mobile alone to view active subscriptions & recent order
-      const [sr, or] = await Promise.all([
-        sb(`nf_subscriptions?mobile=eq.${mobile}&select=*&order=created_at.desc&limit=10`),
-        sb(`nf_orders?mobile=eq.${mobile}&select=*&order=created_at.desc&limit=5`)
-      ]);
-      subscriptions = sr.data || [];
-      order = (or.data || [])[0] || null;
-    }
-
-    if (!order && !subscriptions.length) throw fail('No orders or subscriptions found for these details.');
-
-    let pay = null;
-    if (order) {
-      const amount = +(order.final_amount ?? order.total);
-      if (order.payment_method === 'online' && settings.upi_id && order.payment_status === 'Pending' && !['Cancelled', 'Completed'].includes(order.order_status) && amount > 0) {
-        pay = await buildUpiQr(settings.upi_id, settings.upi_name, amount, `NutriFruitips ${order.ref}`);
-      }
-      order = {
-        ref: order.ref,
-        name: order.name,
-        payment_method: order.payment_method,
-        payment_status: order.payment_status,
-        order_status: order.order_status,
-        utr: order.utr,
-        items: order.items,
-        amount,
-        history: order.history || [],
-        created_at: order.created_at
-      };
-    }
-
-    return json(200, { order, subscriptions, pay });
   }
 
   throw fail('Unknown action');

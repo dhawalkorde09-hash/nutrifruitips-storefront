@@ -201,8 +201,24 @@ async function custFromToken(t) {
   return c && c.pass_hash.slice(0, 10) === pv ? c : null;
 }
 
+async function getReviews() {
+  const r = await sb('nf_settings?key=eq.reviews&select=value');
+  const v = Array.isArray(r.data) && r.data[0] && r.data[0].value;
+  return Array.isArray(v) ? v : [];
+}
+
+async function saveReviews(list) {
+  const r = await sb('nf_settings?on_conflict=key', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({ key: 'reviews', value: list, updated_at: new Date().toISOString() })
+  });
+  if (r.status >= 400) throw new Error('Failed to save reviews');
+  return list;
+}
+
 module.exports = {
-  quote, calcSubPrice, sb, products, getSettings, buildUpiQr,
+  quote, calcSubPrice, sb, products, getSettings, getReviews, saveReviews, buildUpiQr,
   json, fail, handle, crypto, hashPw, checkPw, mkToken, custFromToken,
   DEFAULT_OFFERS, DEFAULT_CATEGORIES, normalizeCategories
 };

@@ -1,4 +1,4 @@
-const { quote, sb, products, getSettings, buildUpiQr, json, fail, handle, crypto, custFromToken } = require('./_lib');
+const { quote, sb, products, getSettings, getReviews, buildUpiQr, json, fail, handle, crypto, custFromToken } = require('./_lib');
 
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const mkRef = (prefix = 'NF') =>
@@ -6,14 +6,26 @@ const mkRef = (prefix = 'NF') =>
 
 exports.handler = handle(async (e) => {
   if (e.httpMethod === 'GET') {
-    const [P, settings] = await Promise.all([products(false), getSettings()]);
+    const [P, settings, allReviews] = await Promise.all([products(false), getSettings(), getReviews()]);
     const allCats = settings.categories || [];
     const activeCats = allCats.filter(c => c.active !== false);
     const hiddenCatNames = new Set(allCats.filter(c => c.active === false).map(c => c.name));
     const visibleProducts = P.filter(p => !hiddenCatNames.has(p.category));
+    const visibleReviews = (allReviews || [])
+      .filter(r => r.hidden !== true)
+      .map(r => ({
+        id: r.id,
+        product_id: r.product_id,
+        customer_name: r.customer_name,
+        rating: Number(r.rating) || 5,
+        comment: r.comment,
+        date: r.date,
+        order_ref: r.order_ref
+      }));
 
     return json(200, {
       products: visibleProducts,
+      reviews: visibleReviews,
       store: {
         brand_name: settings.brand_name,
         tagline: settings.tagline,

@@ -1,4 +1,4 @@
-const { sb, json, fail, handle, getSettings, buildUpiQr, hashPw, checkPw, mkToken, custFromToken } = require('./_lib');
+const { sb, json, fail, handle, getSettings, getReviews, saveReviews, buildUpiQr, hashPw, checkPw, mkToken, custFromToken } = require('./_lib');
 
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const pwOk = (p) => typeof p === 'string' && p.length >= 6 && p.length <= 100;
@@ -69,6 +69,75 @@ exports.handler = handle(async (e) => {
     const { salt, hash } = hashPw(b.password);
     await sb(`nf_customers?id=eq.${c.id}`, { method: 'PATCH', body: JSON.stringify({ pass_salt: salt, pass_hash: hash }) });
     return json(200, { token: mkToken({ id: c.id, pass_hash: hash }) });
+  }
+
+  if (b.action === 'submit_review') {
+    const product_id = clean(b.product_id, 80);
+    const rating = Math.floor(Number(b.rating));
+    const comment = clean(b.comment, 500);
+    if (!product_id) throw fail('Invalid product.');
+    if (!(rating >= 1 && rating <= 5)) throw fail('Please choose a rating between 1 and 5 stars.');
+    if (comment.length < 3) throw fail('Please write a short review (at least 3 characters).');
+
+    // Verify customer actually purchased & completed/paid for this product (order or active/completed subscription)
+    const [ordersRes, subsRes] = await Promise.all([
+      sb(`nf_orders?or=(customer_id.eq.${c.id},mobile.eq.${c.mobile})&select=ref,order_status,payment_status,items&order=created_at.desc&limit=100`),
+      sb(`nf_subscriptions?or=(customer_id.eq.${c.id},mobile.eq.${c.mobile})&select=ref,product_id,status,payment_status&order=created_at.desc&limit=50`)
+    ]);
+    const orders = Array.isArray(ordersRes.data) ? ordersRes.data : [];
+    const subs = Array.isArray(subsRes.data) ? subsRes.data : [];
+
+    const matchedOrder = orders.find(o =>
+      o.order_status !== 'Cancelled' &&
+      (o.payment_status === 'Paid' || o.order_status === 'Completed' || o.order_status === 'Served' || o.order_status === 'Ready') &&
+      Array.isArray(o.items) && o.items.some(it => it.id === product_id)
+    );
+    const matchedSub = subs.find(s =>
+      s.product_id === product_id &&
+      (s.status === 'Active' || s.status === 'Completed' || s.payment_status === 'Paid')
+    );
+
+    if (!matchedOrder && !matchedSub) {
+      throw fail('Verified purchases only: you can rate and review this item after your order is paid or completed.');
+    }
+
+    const reviews = await getReviews();
+    const order_ref = (matchedOrder && matchedOrder.ref) || (matchedSub && matchedSub.ref) || 'VERIFIED';
+    const date = new Date().toISOString().slice(0, 10);
+    const existingIdx = reviews.findIndex(r => r.product_id === product_id && r.customer_id === c.id);
+    const displayName = (c.name || 'Customer').split(' ').slice(0, 2).join(' ');
+
+    if (existingIdx >= 0) {
+      reviews[existingIdx] = {
+        ...reviews[existingIdx],
+        customer_name: displayName,
+        rating,
+        comment,
+        date,
+        order_ref
+      };
+    } else {
+      reviews.unshift({
+        id: 'rev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        product_id,
+        customer_id: c.id,
+        customer_name: displayName,
+        rating,
+        comment,
+        date,
+        order_ref,
+        hidden: false
+      });
+    }
+
+    await saveReviews(reviews.slice(0, 500));
+    return json(200, {
+      ok: true,
+      reviews: reviews.filter(r => r.hidden !== true).map(r => ({
+        id: r.id, product_id: r.product_id, customer_name: r.customer_name,
+        rating: r.rating, comment: r.comment, date: r.date, order_ref: r.order_ref
+      }))
+    });
   }
 
   throw fail('Unknown action');

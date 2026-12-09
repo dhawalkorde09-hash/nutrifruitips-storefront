@@ -50,6 +50,11 @@
     .anim-page-prev { animation: pageTurnPrev 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .book-spine-shadow { background: linear-gradient(90deg, rgba(8, 34, 23, 0.12) 0%, rgba(8, 34, 23, 0) 100%); }
     .dotted-leader { flex: 1 1 auto; min-width: 14px; border-bottom: 1.5px dotted #D5C7AE; margin: 0 8px 4px 8px; }
+    @keyframes popSheetIn {
+      from { opacity: 0; transform: scale(.94) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .anim-pop-sheet { animation: popSheetIn .26s cubic-bezier(.22,1,.36,1) both; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -370,6 +375,45 @@
     </div>
   </div>
 
+  <!-- ANIMATED BANNER POP-UP MODAL -->
+  <div id="bannerPopupOverlay" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#FBF8F2] rounded-3xl border border-[#DFD2BC] w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl anim-pop-sheet overflow-hidden">
+      <div id="bpHeader" class="nf-green text-white px-5 py-5 relative">
+        <button id="closeBannerPopupBtn" type="button" aria-label="Close" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/20 hover:bg-black/35 text-white flex items-center justify-center text-sm font-bold">✕</button>
+        <div id="bpBadge" class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">SPECIAL OFFER</div>
+        <h3 id="bpTitle" class="font-brand text-2xl sm:text-3xl font-bold mt-1 leading-tight pr-8"></h3>
+        <p id="bpDesc" class="text-xs sm:text-sm mt-1.5 opacity-90 leading-relaxed"></p>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div id="bpMsgWrap" class="hidden bg-white rounded-2xl border border-[#E2D6C3] p-3.5 text-xs sm:text-sm text-[#2E4237] leading-relaxed"></div>
+        <div id="bpItemsLabel" class="text-[11px] font-bold uppercase tracking-wider text-[#5A6C61]"></div>
+        <div id="bpItemsList" class="space-y-3"></div>
+      </div>
+      <div class="px-4 sm:px-5 py-3 bg-white border-t border-[#E5DAC8] flex items-center justify-between gap-3">
+        <button id="bpGoCartBtn" type="button" class="text-xs font-bold nf-green-text hover:underline">View Cart (<span id="bpCartCount">0</span>)</button>
+        <button id="bpContinueBtn" type="button" class="nf-green hover:bg-[#0C3122] text-white text-xs font-semibold px-4 py-2 rounded-xl">Continue Browsing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VERIFIED RATINGS & REVIEWS MODAL -->
+  <div id="reviewsModalOverlay" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#FBF8F2] rounded-3xl border border-[#DFD2BC] w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl anim-pop-sheet overflow-hidden">
+      <div class="nf-green text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Verified Buyer Reviews</div>
+          <h3 id="rmProdName" class="font-brand text-xl font-bold mt-0.5"></h3>
+          <div id="rmSummary" class="text-xs text-[#D6E6DC] mt-0.5"></div>
+        </div>
+        <button id="closeReviewsModalBtn" type="button" aria-label="Close" class="w-8 h-8 rounded-full bg-black/20 hover:bg-black/35 text-white flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div id="rmFormWrap"></div>
+        <div id="rmReviewsList" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Bottom Cart Bar (when cart has items) -->
   <div id="floatingCartBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md">
     <button id="floatingCartBtn" class="w-full nf-green hover:bg-[#0C3122] text-white px-4 py-3 rounded-2xl shadow-xl border border-amber-300/35 flex items-center justify-between text-sm font-semibold transition">
@@ -554,6 +598,7 @@ const state = {
   catSearch: '',
   search: '',
   planByProduct: {},
+  reviews: [],
   cart: [],
   token: null,
   user: null,
@@ -807,6 +852,125 @@ function renderCategoryCircles() {
   }));
 }
 
+function getProductRating(productId) {
+  const list = (state.reviews || []).filter(r => r.product_id === productId);
+  const count = list.length;
+  const avg = count ? (list.reduce((s, r) => s + Number(r.rating || 5), 0) / count).toFixed(1) : null;
+  return { avg, count, list };
+}
+
+function hasVerifiedPurchase(productId) {
+  if (!state.token) return false;
+  const okOrder = (state.orders || []).some(o =>
+    o.order_status !== 'Cancelled' &&
+    (o.payment_status === 'Paid' || ['Completed', 'Served', 'Ready'].includes(o.order_status)) &&
+    Array.isArray(o.items) && o.items.some(i => i.id === productId)
+  );
+  const okSub = (state.subscriptions || []).some(s =>
+    s.product_id === productId && (s.status === 'Active' || s.status === 'Completed' || s.payment_status === 'Paid')
+  );
+  return okOrder || okSub;
+}
+
+function renderRatingBadge(productId) {
+  const { avg, count } = getProductRating(productId);
+  if (count > 0) {
+    return `<button type="button" data-open-rev="${esc(productId)}" class="open-rev-btn inline-flex items-center gap-1 text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full transition"><span>★ ${avg}</span><span class="font-normal text-[#5C6E63]">(${count})</span></button>`;
+  }
+  return `<button type="button" data-open-rev="${esc(productId)}" class="open-rev-btn inline-flex items-center gap-1 text-[11px] font-medium text-[#5C6E63] hover:text-[#134632] px-1.5 py-0.5 rounded-full border border-[#E4D8C4] bg-[#FBF8F2] transition">☆ Reviews</button>`;
+}
+
+function openReviewsModal(productId) {
+  const p = state.products.find(x => x.id === productId) || { id: productId, name: productId };
+  const { avg, count, list } = getProductRating(productId);
+  $('rmProdName').textContent = p.name;
+  $('rmSummary').textContent = count ? `${avg} ★ average from ${count} verified ${count === 1 ? 'buyer' : 'buyers'}` : 'No verified reviews yet';
+
+  const canReview = hasVerifiedPurchase(productId);
+  const myName = (state.user?.name || '').split(' ').slice(0, 2).join(' ');
+  const myExisting = state.token && list.find(r => r.customer_name === myName);
+
+  if (!state.token) {
+    $('rmFormWrap').innerHTML = `
+      <div class="bg-white rounded-2xl border border-[#E2D6C3] p-3.5 text-xs text-[#4F6257] flex flex-wrap items-center justify-between gap-2">
+        <span>Log in to rate &amp; review items you have purchased.</span>
+        <button type="button" id="rmLoginBtn" class="nf-green text-white px-3 py-1.5 rounded-xl font-semibold">Log In</button>
+      </div>`;
+    $('rmLoginBtn').addEventListener('click', () => { $('reviewsModalOverlay').classList.add('hidden'); openAuthModal('login'); });
+  } else if (!canReview) {
+    $('rmFormWrap').innerHTML = `
+      <div class="bg-amber-50 rounded-2xl border border-amber-200 p-3.5 text-xs text-amber-900">
+        <strong>Verified buyers only:</strong> You can rate &amp; review <strong>${esc(p.name)}</strong> once your order or 30-day pass is paid or completed.
+      </div>`;
+  } else {
+    let selectedStar = myExisting ? Number(myExisting.rating) : 5;
+    $('rmFormWrap').innerHTML = `
+      <form id="rmForm" class="bg-white rounded-2xl border border-[#E2D6C3] p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold nf-green-text">${myExisting ? 'Update Your Verified Review' : 'Write a Verified Review'}</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ Verified Buyer</span>
+        </div>
+        <div id="rmStars" class="flex items-center gap-1.5 text-2xl">
+          ${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" class="rm-star-btn leading-none ${n <= selectedStar ? 'text-amber-500' : 'text-[#D8CBB5]'}">★</button>`).join('')}
+        </div>
+        <textarea id="rmComment" rows="2" required minlength="3" placeholder="Share how you liked the taste, freshness &amp; portion..." class="w-full px-3 py-2 rounded-xl border border-[#D8CBB5] text-xs">${esc(myExisting?.comment || '')}</textarea>
+        <div id="rmErr" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5"></div>
+        <button type="submit" id="rmSubmitBtn" class="w-full nf-green hover:bg-[#0C3122] text-white font-semibold py-2 rounded-xl text-xs">${myExisting ? 'Update Review' : 'Submit Verified Review'}</button>
+      </form>`;
+    const paintStars = (val) => {
+      selectedStar = val;
+      $('rmStars').querySelectorAll('.rm-star-btn').forEach(b => {
+        b.className = `rm-star-btn leading-none ${Number(b.dataset.star) <= val ? 'text-amber-500' : 'text-[#D8CBB5]'}`;
+      });
+    };
+    $('rmStars').querySelectorAll('.rm-star-btn').forEach(b => b.addEventListener('click', () => paintStars(Number(b.dataset.star))));
+    $('rmForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      $('rmErr').classList.add('hidden');
+      const btn = $('rmSubmitBtn'); btn.disabled = true; btn.textContent = 'Submitting...';
+      try {
+        const res = await api('customer', {
+          action: 'submit_review',
+          token: state.token,
+          product_id: productId,
+          rating: selectedStar,
+          comment: $('rmComment').value.trim()
+        });
+        state.reviews = res.reviews || [];
+        renderProducts();
+        if (state.view === 'menubook' && state.bookOpen) renderMenuBookSpread('open');
+        openReviewsModal(productId);
+        showToast('Thank you! Your verified review is live.');
+      } catch (err) {
+        $('rmErr').textContent = err.message;
+        $('rmErr').classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = myExisting ? 'Update Review' : 'Submit Verified Review';
+      }
+    });
+  }
+
+  $('rmReviewsList').innerHTML = list.length
+    ? list.map(r => {
+        const stars = '★'.repeat(Number(r.rating || 5)) + '☆'.repeat(5 - Number(r.rating || 5));
+        return `
+          <div class="bg-white rounded-2xl border border-[#E2D6C3] p-3.5 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold nf-green-text">${esc(r.customer_name || 'Customer')}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">✓ Verified Purchase</span>
+              </div>
+              <span class="text-amber-500 text-xs">${stars}</span>
+            </div>
+            <p class="text-xs text-[#2E4237] leading-relaxed">${esc(r.comment)}</p>
+            <div class="text-[10px] text-[#7A8A80]">${esc(r.date || '')}</div>
+          </div>`;
+      }).join('')
+    : `<div class="bg-white rounded-2xl border border-dashed border-[#D8CBB5] p-6 text-center text-xs text-[#5C6E63]">No reviews yet for this item.</div>`;
+
+  $('reviewsModalOverlay').classList.remove('hidden');
+}
+
 function renderProductCard(p) {
   const plan = state.planByProduct[p.id] || 'single';
   const sub = calcSub(p.price, p.sub_days || 30, p.sub_discount_pct ?? 10);
@@ -842,6 +1006,7 @@ function renderProductCard(p) {
           </div>
         </div>
         ${p.description ? `<p class="mt-1.5 text-xs text-[#54675C] leading-relaxed">${esc(p.description)}</p>` : ''}
+        <div class="mt-2">${renderRatingBadge(p.id)}</div>
         ${specs ? `<div class="mt-2.5 flex flex-wrap gap-1.5">${specs}</div>` : ''}
 
         ${p.sub_enabled !== false ? `
@@ -883,6 +1048,9 @@ function bindProductCardEvents(container) {
     else state.cart.push({ id, plan, qty: 1 });
     saveCart();
     showToast(plan === 'monthly' ? 'Added 30-Day Monthly Plan to cart!' : 'Added to cart!');
+  }));
+  container.querySelectorAll('.open-rev-btn').forEach(btn => btn.addEventListener('click', () => {
+    openReviewsModal(btn.dataset.openRev);
   }));
 }
 
@@ -1027,7 +1195,7 @@ function renderMenuBookSpread(animMode = 'open') {
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-700"></span>
             </span>
             <span class="font-bold text-sm sm:text-[15px] text-[#113D2B] leading-snug">
-              ${esc(item.name)}${item.bestseller ? ` <span class="text-[10px] font-bold text-[#B8841E] align-middle">★</span>` : ''}
+              ${esc(item.name)}${item.bestseller ? ` <span class="text-[10px] font-bold text-[#B8841E] align-middle">★</span>` : ''} ${renderRatingBadge(orderId)}
             </span>
             <span class="dotted-leader" aria-hidden="true"></span>
             <span class="font-bold text-sm sm:text-[15px] text-[#113D2B] shrink-0 tabular-nums">
@@ -1059,6 +1227,9 @@ function renderMenuBookSpread(animMode = 'open') {
       `;
     }).join('');
 
+    $('mbDishList').querySelectorAll('.open-rev-btn').forEach(btn => {
+      btn.addEventListener('click', () => openReviewsModal(btn.dataset.openRev));
+    });
     $('mbDishList').querySelectorAll('.mb-add-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.mbAdd;
@@ -1095,12 +1266,119 @@ function closeMenuBookCover(animate = true) {
   renderChapterChips();
 }
 
+function openBannerPopup(o) {
+  const isGold = o.theme === 'gold';
+  $('bpHeader').className = isGold
+    ? 'bg-gradient-to-br from-[#F4C95D] via-[#EAB844] to-[#DDA22E] text-[#113A29] px-5 py-5 relative'
+    : 'bg-gradient-to-br from-[#134632] via-[#19563D] to-[#0C2F21] text-white px-5 py-5 relative';
+  $('bpBadge').className = `text-[10px] font-bold uppercase tracking-[0.2em] ${isGold ? 'text-[#113A29]/80' : 'text-amber-300'}`;
+  $('bpBadge').textContent = o.badge || 'SPECIAL OFFER';
+  $('bpTitle').textContent = o.title || 'Special Offer';
+  $('bpDesc').textContent = o.desc || '';
+
+  if (o.popup_message && o.popup_message.trim()) {
+    $('bpMsgWrap').textContent = o.popup_message.trim();
+    $('bpMsgWrap').classList.remove('hidden');
+  } else {
+    $('bpMsgWrap').classList.add('hidden');
+  }
+
+  const ids = Array.isArray(o.popup_product_ids) ? o.popup_product_ids : [];
+  let items = ids.length ? state.products.filter(p => ids.includes(p.id)) : [];
+  if (!items.length && !o.popup_message) items = state.products.slice(0, 4);
+
+  const showSingle = o.popup_show_single !== false;
+  const show30d = o.popup_show_30d !== false;
+
+  $('bpItemsLabel').textContent = items.length ? `FEATURED ITEMS (${items.length})` : '';
+  $('bpItemsList').innerHTML = items.map(p => {
+    const sub = calcSub(p.price, p.sub_days || 30, p.sub_discount_pct ?? 10);
+    const img = p.images && p.images[0];
+    const specs = Object.entries(p.specs || {}).map(([k, v]) =>
+      `<span class="text-[10px] bg-[#F4ECE0] text-[#354A3E] px-2 py-0.5 rounded-md font-medium">${esc(k)}: ${esc(v)}</span>`
+    ).join('');
+    const outOfStock = p.stock !== null && p.stock !== undefined && Number(p.stock) <= 0;
+    return `
+      <div class="bg-white rounded-2xl border border-[#E2D6C3] p-3.5 shadow-sm space-y-2.5">
+        <div class="flex gap-3 items-start">
+          <div class="w-16 h-16 rounded-xl bg-[#F6EFE3] border border-[#E4D8C4] overflow-hidden shrink-0 flex items-center justify-center">
+            ${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" class="w-full h-full object-cover" />` : `<span class="font-brand font-bold text-sm nf-green-text">NF</span>`}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-brand text-base font-bold nf-green-text leading-snug">${esc(p.name)}</h4>
+            ${p.description ? `<p class="text-[11px] text-[#54675C] mt-0.5 line-clamp-2">${esc(p.description)}</p>` : ''}
+            ${specs ? `<div class="mt-1.5 flex flex-wrap gap-1">${specs}</div>` : ''}
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F1E9DB]">
+          <div class="text-xs">
+            ${showSingle ? `<div class="font-bold nf-green-text text-sm">${fmt(p.price)}</div>` : ''}
+            ${(show30d && p.sub_enabled !== false) ? `<div class="text-[11px] font-semibold text-[#154C36]">${sub.days}d Pass: ${fmt(sub.net)} (${sub.pct}% OFF)</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${outOfStock ? `<span class="text-[10px] font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-full">Out of Stock</span>` : `
+              ${showSingle ? `<button type="button" data-bp-add="${esc(p.id)}" data-bp-plan="single" class="bp-add-btn px-3 py-1.5 rounded-full text-xs font-bold nf-green text-white hover:bg-[#0C3122] transition">+ Add</button>` : ''}
+              ${(show30d && p.sub_enabled !== false) ? `<button type="button" data-bp-add="${esc(p.id)}" data-bp-plan="monthly" class="bp-add-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#F4EDE1] hover:bg-[#E7DAC6] text-[#113D2B] border border-[#DFD2BC] transition">+ ${sub.days}d Pass</button>` : ''}
+            `}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  $('bpCartCount').textContent = state.cart.reduce((s, x) => s + x.qty, 0);
+  $('bpItemsList').querySelectorAll('.bp-add-btn').forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.dataset.bpAdd, plan = btn.dataset.bpPlan;
+    const ex = state.cart.find(x => x.id === id && x.plan === plan);
+    if (ex) ex.qty = Math.min(30, ex.qty + 1);
+    else state.cart.push({ id, plan, qty: 1 });
+    saveCart();
+    $('bpCartCount').textContent = state.cart.reduce((s, x) => s + x.qty, 0);
+    showToast(plan === 'monthly' ? 'Added 30-Day Pass to cart!' : 'Added to cart!');
+  }));
+
+  $('bannerPopupOverlay').classList.remove('hidden');
+}
+
+function handleOfferClick(o) {
+  if (!o) return;
+  if (o.action_type === 'redirect') {
+    const rt = o.redirect_target || 'section:menu';
+    if (rt === 'menubook:all') {
+      state.category = 'All';
+      renderCategoryCircles();
+      showView('menubook');
+      openMenuBookCover();
+      return;
+    }
+    if (rt.startsWith('chapter:')) {
+      const catName = rt.slice(8);
+      const idx = MENU_DATA.findIndex(c => c.category.toLowerCase() === catName.toLowerCase());
+      state.category = catName;
+      renderCategoryCircles();
+      showView('menubook');
+      openMenuBookChapter(idx >= 0 ? idx : 0, 'open');
+      return;
+    }
+    if (rt.startsWith('url:')) {
+      const url = rt.slice(4).trim();
+      if (url && /^https?:\/\//i.test(url)) {
+        window.open(url, '_blank', 'noopener');
+        return;
+      }
+    }
+    $('menuSection').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  openBannerPopup(o);
+}
+
 function renderOffers() {
   const offers = state.store.offers || [];
   if (!offers.length) { $('offersSection').classList.add('hidden'); return; }
   $('offersSection').classList.remove('hidden');
 
-  $('offersTrack').innerHTML = offers.map(o => {
+  $('offersTrack').innerHTML = offers.map((o, idx) => {
     const isGold = o.theme === 'gold';
     const cardCls = isGold
       ? 'bg-gradient-to-br from-[#F4C95D] via-[#EAB844] to-[#DDA22E] text-[#113A29]'
@@ -1111,21 +1389,21 @@ function renderOffers() {
       ? 'nf-green text-white hover:bg-[#0C3122]'
       : 'bg-[#F0C14B] text-[#0D3324] hover:bg-amber-300';
     return `
-      <div class="snap-start shrink-0 w-[86%] sm:w-[420px] rounded-3xl p-5 sm:p-6 shadow-md flex flex-col justify-between min-h-[178px] ${cardCls}">
+      <div data-offer-idx="${idx}" class="offer-card snap-start shrink-0 w-[86%] sm:w-[420px] rounded-3xl p-5 sm:p-6 shadow-md flex flex-col justify-between min-h-[178px] cursor-pointer ${cardCls}">
         <div>
           <div class="text-[10px] font-bold uppercase tracking-[0.2em] ${badgeCls}">${esc(o.badge || 'OFFER')}</div>
           <h3 class="font-brand text-2xl sm:text-3xl font-bold mt-1.5 leading-tight">${esc(o.title)}</h3>
           <p class="text-xs sm:text-sm mt-2 leading-relaxed ${descCls}">${esc(o.desc || '')}</p>
         </div>
         <div class="mt-4">
-          <button data-offer-cta="${esc(o.cta || 'Shop Now')}" class="offer-cta-btn px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition ${btnCls}">${esc(o.cta || 'Shop Now')}</button>
+          <button type="button" data-offer-idx="${idx}" class="offer-cta-btn px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition ${btnCls}">${esc(o.cta || 'Shop Now')}</button>
         </div>
       </div>
     `;
   }).join('');
 
-  document.querySelectorAll('.offer-cta-btn').forEach(b => b.addEventListener('click', () => {
-    $('menuSection').scrollIntoView({ behavior: 'smooth' });
+  document.querySelectorAll('.offer-card').forEach(card => card.addEventListener('click', () => {
+    handleOfferClick(offers[Number(card.dataset.offerIdx)]);
   }));
 
   clearInterval(state.offerTimer);
@@ -1424,6 +1702,7 @@ async function loadProfile() {
     $('topAuthLabel').textContent = 'Login / Register';
     $('authBox').classList.remove('hidden');
     $('profileBox').classList.add('hidden');
+    $('myOrdersList').querySelectorAll('.open-rev-btn').forEach(btn => btn.addEventListener('click', () => openReviewsModal(btn.dataset.openRev)));
     renderHomeCalendar();
     return;
   }
@@ -1454,8 +1733,14 @@ async function loadProfile() {
               <span class="px-2.5 py-1 rounded-full ${o.payment_status === 'Paid' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'} font-semibold">${esc(o.payment_status)}</span>
             </div>
           </div>
-          <div class="text-xs bg-[#F7F1E7] rounded-xl p-2.5 space-y-0.5">
-            ${(o.items || []).map(i => `<div>• ${esc(i.name)} × ${i.qty} (${i.plan === 'monthly' ? i.days + '-Day Plan' : 'Single'}) — ${fmt(i.price * i.qty)}</div>`).join('')}
+          <div class="text-xs bg-[#F7F1E7] rounded-xl p-2.5 space-y-1.5">
+            ${(o.items || []).map(i => {
+              const canRate = o.order_status !== 'Cancelled' && (o.payment_status === 'Paid' || ['Completed', 'Served', 'Ready'].includes(o.order_status));
+              return `<div class="flex flex-wrap items-center justify-between gap-2">
+                <span>• ${esc(i.name)} × ${i.qty} (${i.plan === 'monthly' ? i.days + '-Day Plan' : 'Single'}) — ${fmt(i.price * i.qty)}</span>
+                ${canRate ? `<button type="button" data-open-rev="${esc(i.id)}" class="open-rev-btn px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px]">★ Rate &amp; Review</button>` : ''}
+              </div>`;
+            }).join('')}
           </div>
           ${o.pay ? `
             <div class="pt-2 border-t border-[#EEE4D3] text-center space-y-2">
@@ -1620,6 +1905,15 @@ $('logoutBtn').addEventListener('click', () => {
   showToast('Logged out');
 });
 
+// Banner Pop-Up & Reviews Modal Listeners
+$('closeBannerPopupBtn').addEventListener('click', () => $('bannerPopupOverlay').classList.add('hidden'));
+$('bpContinueBtn').addEventListener('click', () => $('bannerPopupOverlay').classList.add('hidden'));
+$('bannerPopupOverlay').addEventListener('click', (e) => { if (e.target === $('bannerPopupOverlay')) $('bannerPopupOverlay').classList.add('hidden'); });
+$('bpGoCartBtn').addEventListener('click', () => { $('bannerPopupOverlay').classList.add('hidden'); openCart(); });
+
+$('closeReviewsModalBtn').addEventListener('click', () => $('reviewsModalOverlay').classList.add('hidden'));
+$('reviewsModalOverlay').addEventListener('click', (e) => { if (e.target === $('reviewsModalOverlay')) $('reviewsModalOverlay').classList.add('hidden'); });
+
 // Boot
 (async function init() {
   saveCart();
@@ -1629,6 +1923,7 @@ $('logoutBtn').addEventListener('click', () => {
   try {
     const data = await api('api');
     state.products = data.products || [];
+    state.reviews = data.reviews || [];
     state.store = { ...state.store, ...(data.store || {}) };
     applyBranding();
     syncMenuDataFromLive();

@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --nf-green: #134632;
@@ -29,6 +29,27 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .anim-fade-up { animation: fadeUp 0.25s ease-out both; }
+    .font-archivo { font-family: 'Archivo Black', 'Inter', sans-serif; }
+    .font-anton { font-family: 'Anton', Impact, sans-serif; letter-spacing: 0.03em; }
+    .font-mono-label { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .book-cover-bg { background: linear-gradient(145deg, #113D2B 0%, #154C36 52%, #082217 100%); }
+    @keyframes bookOpenFlat {
+      0% { opacity: 0; transform: translateY(12px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pageTurnNext {
+      0% { opacity: 0; transform: translateX(18px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes pageTurnPrev {
+      0% { opacity: 0; transform: translateX(-18px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .anim-book-open { animation: bookOpenFlat 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-page-next { animation: pageTurnNext 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-page-prev { animation: pageTurnPrev 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .book-spine-shadow { background: linear-gradient(90deg, rgba(8, 34, 23, 0.12) 0%, rgba(8, 34, 23, 0) 100%); }
+    .dotted-leader { flex: 1 1 auto; min-width: 14px; border-bottom: 1.5px dotted #D5C7AE; margin: 0 8px 4px 8px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -111,56 +132,107 @@
     </section>
   </main>
 
-  <!-- PREMIUM DEDICATED CATEGORY MENU VIEW (Opens when clicking a Circular Category) -->
-  <section id="categoryView" class="hidden flex-1 anim-fade-up">
-    <div class="max-w-6xl mx-auto px-4 pt-4 pb-8 space-y-5">
+  <!-- INTERACTIVE MENU BOOK VIEW (Opens on "All Menu" or any Circular Category click) -->
+  <section id="menuBookView" class="hidden flex-1">
+    <div class="max-w-5xl mx-auto px-4 pt-4 pb-10">
+      <div class="mb-4">
+        <button id="mbBackHomeBtn" type="button" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#F4EDE1] border border-[#DFD2BC] text-[#113D2B] text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm transition">
+          <span>←</span>
+          <span>Back to Home</span>
+        </button>
+      </div>
 
-      <!-- Category Hero Cover Banner -->
-      <div id="catHeroCard" class="relative rounded-3xl overflow-hidden shadow-lg border border-[#D8CBB5] min-h-[190px] sm:min-h-[220px] flex flex-col justify-between p-5 sm:p-7 text-white nf-green">
-        <div id="catHeroBg" class="absolute inset-0 bg-cover bg-center opacity-35 transition-all"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0B2C1E]/95 via-[#134632]/85 to-[#0C3122]/65"></div>
+      <!-- 1. Section Header -->
+      <div class="text-center mb-6 sm:mb-8">
+        <p id="mbEyebrow" class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.24em] text-[#B8841E]">
+          COMPLETE MENU • 18 ITEMS
+        </p>
+        <h1 class="font-archivo text-2xl sm:text-4xl text-[#113D2B] mt-2 tracking-tight leading-tight">
+          The Menu — Open the book.
+        </h1>
+      </div>
 
-        <div class="relative z-10 flex items-center justify-between gap-3">
-          <button id="catBackHomeBtn" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full transition">
-            <span>←</span>
-            <span>Back to Home</span>
-          </button>
-          <span id="catHeroCount" class="text-xs font-bold bg-amber-400 text-[#0C3122] px-3 py-1 rounded-full shadow-sm">0 items</span>
-        </div>
+      <!-- Book Frame -->
+      <div id="mbBookFrame" class="rounded-3xl overflow-hidden shadow-[0_18px_45px_-15px_rgba(17,61,43,0.2)] border border-[#E5DAC8] transition-all">
 
-        <div class="relative z-10 flex items-end gap-4 mt-5">
-          <div id="catHeroAvatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-amber-300/80 bg-white/15 backdrop-blur-sm overflow-hidden flex items-center justify-center shrink-0 shadow-md"></div>
-          <div class="min-w-0">
-            <div class="text-[10px] uppercase tracking-[0.22em] font-bold text-amber-300">Curated Menu</div>
-            <h1 id="catHeroTitle" class="font-brand text-2xl sm:text-4xl font-bold text-white leading-tight">Category</h1>
-            <p id="catHeroDesc" class="text-xs sm:text-sm text-[#D8E7DE] mt-1 max-w-2xl leading-relaxed"></p>
+        <!-- 2. Closed Book Cover (Default State when clicking "All Menu") -->
+        <div id="mbCover" role="button" tabindex="0" aria-label="Open Nutri Fruitips Menu Book"
+             class="book-cover-bg relative cursor-pointer select-none px-6 py-12 sm:py-16 md:py-20 text-center group focus:outline-none focus:ring-2 focus:ring-[#F2C14E] focus:ring-inset">
+          <div class="relative z-10 flex flex-col items-center justify-center max-w-md mx-auto">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-[#FAF6EE] border-[2.5px] border-[#F2C14E] shadow-lg overflow-hidden transition-transform duration-300 group-hover:scale-105">
+              <img id="mbCoverLogo" src="/logo.jpg" alt="Nutri Fruitips" class="w-full h-full rounded-full object-cover" />
+            </div>
+
+            <h2 id="mbCoverTitle" class="font-anton text-4xl sm:text-6xl text-[#F2C14E] mt-6 leading-none uppercase">
+              NUTRI FRUITIPS
+            </h2>
+
+            <p class="mt-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.3em] text-[#DCECE2]">
+              FRESH MENU • SINCE 2026
+            </p>
+
+            <button id="mbOpenBtn" type="button"
+                    class="mt-6 inline-flex items-center gap-2 bg-[#F2C14E] hover:bg-[#f7ce68] active:scale-[0.98] text-[#113D2B] font-bold text-xs sm:text-sm uppercase tracking-[0.12em] px-7 py-3.5 rounded-full shadow-md transition">
+              <span>OPEN MENU BOOK</span>
+              <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+            </button>
           </div>
         </div>
+
+        <!-- 3. Open Book Spread (Crisp, Zero-Blur Flat Layout) -->
+        <div id="mbSpread" class="hidden bg-[#FAF6EE] grid grid-cols-1 lg:grid-cols-12">
+
+          <!-- Left Page: Full-Bleed Chapter Dish Photo + Dark Green Bottom Gradient Overlay -->
+          <div class="lg:col-span-5 relative min-h-[260px] sm:min-h-[300px] lg:min-h-[520px] bg-[#113D2B] overflow-hidden">
+            <img id="mbChapterImg" src="" alt="" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#082217]/95 via-[#113D2B]/45 to-transparent"></div>
+            <div class="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-black/20 to-transparent"></div>
+
+            <div class="relative z-10 h-full flex flex-col justify-end p-5 sm:p-7">
+              <div id="mbChapterMeta" class="font-mono-label text-[11px] font-semibold text-[#F2C14E] tracking-[0.16em] uppercase">
+                CHAPTER 01 / 05
+              </div>
+              <h2 id="mbChapterTitle" class="font-anton text-3xl sm:text-4xl lg:text-[42px] text-white uppercase leading-[1.04] mt-1">
+                NUTRI SANDWICHES
+              </h2>
+              <p id="mbChapterMacros" class="mt-1.5 text-xs sm:text-sm text-[#E0EDE5] font-medium">
+                14–15g Protein · 440 kcal
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Page: Sharp Dish List + Direct Add to Cart + Footer Bar -->
+          <div class="lg:col-span-7 relative bg-[#FAF6EE] flex flex-col justify-between">
+            <div class="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-4 book-spine-shadow"></div>
+
+            <div class="p-5 sm:p-7 flex-1 flex flex-col">
+              <div id="mbDishList" class="divide-y divide-[#EDE4D4] flex-1"></div>
+            </div>
+
+            <!-- Footer Bar inside Right Page -->
+            <div class="px-5 sm:px-7 py-4 bg-[#FAF6EE] border-t border-[#E6DAC6] flex items-center justify-between gap-2">
+              <button id="mbPrevBtn" type="button"
+                      class="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#113D2B] hover:bg-[#F4EDE1] bg-white border border-[#DFD2BC] px-3.5 py-2 rounded-full transition">
+                <span>← Prev Page</span>
+              </button>
+
+              <button id="mbCloseBtn" type="button"
+                      class="text-xs sm:text-sm font-medium text-[#5C6E63] hover:text-[#113D2B] px-3 py-2 rounded-full hover:bg-[#EFE6D6]/70 transition">
+                Close Cover
+              </button>
+
+              <button id="mbNextBtn" type="button"
+                      class="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-white bg-[#113D2B] hover:bg-[#154C36] px-4 py-2 rounded-full shadow-sm transition">
+                <span>Next Page →</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
       </div>
 
-      <!-- Quick Category Switcher Pills -->
-      <div id="catSwitcherPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-      <!-- Filter, Sort & In-Category Search Bar -->
-      <div class="bg-white rounded-2xl border border-[#E2D6C3] p-3 sm:p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button data-cf="all" class="cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold nf-green text-white">All Items</button>
-          <button data-cf="bestseller" class="cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6EFE3] text-[#35493D] hover:bg-[#ECE1CE]">★ Bestsellers</button>
-          <button data-cf="monthly" class="cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6EFE3] text-[#35493D] hover:bg-[#ECE1CE]">30-Day Plans</button>
-        </div>
-
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <input id="catSearchInput" type="search" placeholder="Filter in this menu..." class="flex-1 sm:w-48 px-3 py-1.5 rounded-xl border border-[#D8CBB5] text-xs bg-[#FBF8F2] focus:outline-none focus:border-[#134632]" />
-          <select id="catSortSelect" class="px-2.5 py-1.5 rounded-xl border border-[#D8CBB5] text-xs bg-white font-medium text-[#2A3B31]">
-            <option value="featured">Featured</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Category Products Grid -->
-      <div id="catProductGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <!-- 4. Chapter Jump Chips (Below the Book — auto-synced with Admin Categories) -->
+      <nav aria-label="Menu Chapters" id="mbChapterChips" class="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5"></nav>
     </div>
   </section>
 
@@ -325,6 +397,76 @@
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 nf-green text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg max-w-[90vw] text-center"></div>
 
 <script>
+// Fallback MENU_DATA (automatically replaced with live Admin Categories & Supabase Products on load)
+let MENU_DATA = [
+  {
+    id: 'nutri-sandwiches',
+    category: 'Nutri Sandwiches',
+    macroSummary: '14–15g Protein · 440 kcal',
+    photo: '/chapters/sandwiches.jpg',
+    items: [
+      { id: 'banana-pb-sandwich', name: 'Banana PB Sandwich', price: 69, macros: '14–15g Protein · 440 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'apple-pb-sandwich', name: 'Apple PB Sandwich', price: 79, macros: '14–15g Protein · 440 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'mix-pb-sandwich', name: 'Mix PB Sandwich', price: 79, macros: '14–15g Protein · 440 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 }
+    ]
+  },
+  {
+    id: 'nutri-bowls',
+    category: 'Nutri Bowls',
+    macroSummary: '11–12g Protein · 330 kcal',
+    photo: '/chapters/bowls.jpg',
+    items: [
+      { id: 'banana-oats-bowl', name: 'Banana Oats Bowl', price: 69, macros: '11–12g Protein · 330 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'apple-oats-bowl', name: 'Apple Oats Bowl', price: 79, macros: '11–12g Protein · 330 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'mix-oats-bowl', name: 'Mix Oats Bowl', price: 79, macros: '11–12g Protein · 330 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'banana-hp-oats-bowl', name: 'Banana HP Oats Bowl', price: 89, macros: '15g Protein · 373 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'apple-hp-oats-bowl', name: 'Apple HP Oats Bowl', price: 99, macros: '15g Protein · 373 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'mix-hp-oats-bowl', name: 'Mix HP Oats Bowl', price: 99, macros: '15g Protein · 373 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 }
+    ]
+  },
+  {
+    id: 'nutri-shakes',
+    category: 'Nutri Shakes',
+    macroSummary: '8–9g Protein · 310 kcal',
+    photo: '/chapters/shakes.jpg',
+    items: [
+      { id: 'banana-shake', name: 'Banana Shake', price: 59, macros: '8–9g Protein · 310 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'apple-banana-shake', name: 'Apple Banana Shake', price: 69, macros: '8–9g Protein · 310 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'apple-shake', name: 'Apple Shake', price: 69, macros: '8–9g Protein · 310 kcal', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 }
+    ]
+  },
+  {
+    id: 'coffee',
+    category: 'Coffee',
+    macroSummary: 'Hot Whipped Coffee',
+    photo: '/chapters/coffee.jpg',
+    items: [
+      { id: 'dalgona-cloud-hot', name: 'Dalgona Cloud (Hot)', price: 39, macros: 'Hot Whipped Coffee', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'dalgona-frost', name: 'Dalgona Frost', price: 79, macros: 'Iced Whipped Coffee', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'cafe-dulce', name: 'Café Dulce', price: 79, macros: 'Sweet Craft Coffee', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 }
+    ]
+  },
+  {
+    id: 'others',
+    category: 'Others',
+    macroSummary: 'Hydration & Detox',
+    photo: '/chapters/others.jpg',
+    items: [
+      { id: 'detox-water', name: 'Detox Water', price: 15, macros: 'Hydration & Detox', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'lemon-green-tea', name: 'Lemon Green Tea', price: 19, macros: 'Antioxidants', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 },
+      { id: 'fruit-chat', name: 'Fruit Chat', price: 49, macros: 'Fresh Cut Bowl', sub_enabled: true, sub_days: 30, sub_discount_pct: 10 }
+    ]
+  }
+];
+
+const DEFAULT_CHAPTER_META = {
+  'Nutri Sandwiches': { macroSummary: '14–15g Protein · 440 kcal', photo: '/chapters/sandwiches.jpg' },
+  'Nutri Bowls': { macroSummary: '11–12g Protein · 330 kcal', photo: '/chapters/bowls.jpg' },
+  'Nutri Shakes': { macroSummary: '8–9g Protein · 310 kcal', photo: '/chapters/shakes.jpg' },
+  'Coffee': { macroSummary: 'Hot Whipped Coffee', photo: '/chapters/coffee.jpg' },
+  'Others': { macroSummary: 'Hydration & Detox', photo: '/chapters/others.jpg' }
+};
+const pad2 = (n) => String(n).padStart(2, '0');
 const CAT_ICONS = {
   'All': `<svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
   'Nutri Sandwiches': '🥪',
@@ -391,7 +533,9 @@ function loadStoredSession() {
 }
 
 const state = {
-  view: 'home', // 'home' | 'category' | 'account'
+  view: 'home', // 'home' | 'menubook' | 'account'
+  bookOpen: false,
+  activeChapter: 0,
   products: [],
   store: {
     brand_name: 'Nutri Fruitips',
@@ -474,13 +618,14 @@ function applyBranding() {
 
   document.title = `${bn} — ${tg}`;
   if ($('siteFavicon')) $('siteFavicon').href = logo;
-  ['hdrLogo', 'ftrLogo', 'authBoxLogo', 'popLogo'].forEach(id => {
+  ['hdrLogo', 'ftrLogo', 'authBoxLogo', 'popLogo', 'mbCoverLogo'].forEach(id => {
     if ($(id)) { $(id).src = logo; $(id).alt = bn; }
   });
   if ($('hdrBrandName')) $('hdrBrandName').textContent = bn;
   if ($('hdrTagline')) $('hdrTagline').textContent = tg;
   if ($('ftrBrandName')) $('ftrBrandName').textContent = bn;
   if ($('ftrTagline')) $('ftrTagline').textContent = tg;
+  if ($('mbCoverTitle')) $('mbCoverTitle').textContent = bn.toUpperCase();
   if (s.phones) {
     $('footerPhones').innerHTML = `
       <div>Call / WhatsApp: ${esc(s.phones.join(', '))}</div>
@@ -556,25 +701,29 @@ function closeAuthModal(markDismissed = true) {
 function showView(v, pushHist = true) {
   state.view = v;
   $('homeView').classList.toggle('hidden', v !== 'home');
-  $('categoryView').classList.toggle('hidden', v !== 'category');
+  $('menuBookView').classList.toggle('hidden', v !== 'menubook');
   $('accountView').classList.toggle('hidden', v !== 'account');
   if (v === 'account') {
     syncAuthNotes();
     if (state.token) loadProfile();
   }
-  if (v === 'category') renderCategoryView();
+  if (v === 'menubook') {
+    updateMenuBookEyebrow();
+    renderChapterChips();
+  }
   updateFloatingCartBar();
   if (pushHist) {
-    try { history.pushState({ view: v, category: state.category }, ''); } catch {}
+    try { history.pushState({ view: v, bookOpen: state.bookOpen, activeChapter: state.activeChapter }, ''); } catch {}
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 window.addEventListener('popstate', (ev) => {
   const st = ev.state;
-  if (st && st.view === 'category') {
-    state.category = st.category || 'All';
-    showView('category', false);
+  if (st && st.view === 'menubook') {
+    showView('menubook', false);
+    if (st.bookOpen) openMenuBookChapter(st.activeChapter || 0, 'open');
+    else closeMenuBookCover(false);
   } else if (st && st.view === 'account') {
     showView('account', false);
   } else {
@@ -622,7 +771,7 @@ function renderCategoryCircles() {
   const list = [{ id: 'all', name: 'All', short_label: 'All Menu', icon: '', image: '', isAll: true }, ...managed];
 
   $('categoryCircles').innerHTML = list.map(c => {
-    const active = state.view === 'category' && state.category === c.name;
+    const active = state.view === 'menubook' && (c.isAll ? !state.bookOpen : (state.bookOpen && MENU_DATA[state.activeChapter]?.category === c.name));
     const circleInner = c.isAll
       ? CAT_ICONS['All']
       : (c.image
@@ -642,13 +791,19 @@ function renderCategoryCircles() {
   }).join('');
 
   document.querySelectorAll('.cat-circle').forEach(b => b.addEventListener('click', () => {
-    state.category = b.dataset.cat;
-    state.catFilter = 'all';
-    state.catSort = 'featured';
-    state.catSearch = '';
-    if ($('catSearchInput')) $('catSearchInput').value = '';
-    if ($('catSortSelect')) $('catSortSelect').value = 'featured';
-    showView('category');
+    const cat = b.dataset.cat;
+    state.category = cat;
+    syncMenuDataFromLive();
+    if (cat === 'All') {
+      showView('menubook');
+      closeMenuBookCover(true);
+    } else {
+      const idx = MENU_DATA.findIndex(ch => ch.category.toLowerCase() === cat.toLowerCase());
+      state.activeChapter = idx >= 0 ? idx : 0;
+      state.bookOpen = true;
+      showView('menubook');
+      openMenuBookChapter(state.activeChapter, 'open');
+    }
   }));
 }
 
@@ -718,8 +873,7 @@ function renderProductCard(p) {
 function bindProductCardEvents(container) {
   container.querySelectorAll('.plan-toggle').forEach(btn => btn.addEventListener('click', () => {
     state.planByProduct[btn.dataset.planId] = btn.dataset.plan;
-    if (state.view === 'category') renderCategoryProducts();
-    else renderProducts();
+    renderProducts();
   }));
   container.querySelectorAll('.add-cart-btn').forEach(btn => btn.addEventListener('click', () => {
     const id = btn.dataset.addId;
@@ -732,83 +886,213 @@ function bindProductCardEvents(container) {
   }));
 }
 
-function renderCategoryView() {
-  const managed = getManagedCategories();
-  const isAll = state.category === 'All';
-  const catObj = isAll ? null : managed.find(c => c.name === state.category);
+// ============================================================================
+// LIVE ADMIN-SYNCED MENU BOOK ENGINE
+// Reflects EVERY change from Admin Panel:
+// - Category add / rename / reorder / cover photo / description / ON-OFF toggle
+// - Product add / edit / delete / sort / price / specs / stock / bestseller / 30d plan
+// - Brand name & logo updates
+// ============================================================================
+function syncMenuDataFromLive() {
+  const hasLiveStoreCats = Array.isArray(state.store.categories) && state.store.categories.length > 0;
+  const hasLiveProducts = Array.isArray(state.products) && state.products.length > 0;
+  if (!hasLiveStoreCats && !hasLiveProducts) return;
 
-  $('catHeroTitle').textContent = isAll ? 'Complete Fresh Menu' : (catObj ? catObj.name : state.category);
-  $('catHeroDesc').textContent = isAll
-    ? 'Explore our entire fresh-made menu — every bowl, sandwich, shake, coffee & daily 30-day nutrition plan.'
-    : (catObj?.description || 'Freshly prepared with wholesome ingredients — switch any item to a 30-Day Monthly Plan to save 10%.');
+  const allAdminCats = hasLiveStoreCats ? state.store.categories : [];
+  const disabledNames = new Set(
+    allAdminCats.filter(c => c.active === false).map(c => String(c.name || '').trim().toLowerCase())
+  );
+  const activeManaged = getManagedCategories(); // already filtered to active !== false & sorted by Admin sort order
+  const catOrder = activeManaged.map(c => c.name);
 
-  const heroBg = $('catHeroBg');
-  if (catObj && catObj.image) {
-    heroBg.style.backgroundImage = `url("${catObj.image}")`;
-    heroBg.classList.remove('hidden');
-  } else {
-    heroBg.style.backgroundImage = '';
-    heroBg.classList.add('hidden');
+  // Include any live product category that isn't explicitly turned OFF in Admin
+  const extraProductCats = (state.products || [])
+    .map(p => p.category)
+    .filter(name => name && !catOrder.includes(name) && !disabledNames.has(String(name).trim().toLowerCase()));
+
+  const finalCatNames = [...new Set([...catOrder, ...extraProductCats])];
+  const imgMap = state.store.category_images || {};
+
+  const built = [];
+  finalCatNames.forEach((catName) => {
+    const catObj = activeManaged.find(c => c.name === catName);
+    const items = (state.products || []).filter(p => p.category === catName && p.active !== false);
+    // Keep active Admin categories even if temporarily empty so clicking their circle opens cleanly
+    if (!catObj && !items.length) return;
+
+    const fallbackMeta = DEFAULT_CHAPTER_META[catName] || {
+      macroSummary: 'Freshly Prepared Daily',
+      photo: '/chapters/bowls.jpg'
+    };
+    const firstItemImg = items.find(p => p.images && p.images[0])?.images?.[0] || '';
+    const photo = (catObj && catObj.image) || imgMap[catName] || firstItemImg || fallbackMeta.photo;
+    const macroSummary = (catObj && catObj.description) ? catObj.description : fallbackMeta.macroSummary;
+
+    built.push({
+      id: (catObj && catObj.id) || catName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      category: catName,
+      macroSummary,
+      photo,
+      items: items.map(p => {
+        const specs = p.specs || {};
+        const protein = specs.Protein || specs.protein || '';
+        const calories = specs.Calories || specs.calories || specs.Energy || '';
+        const specFallback = Object.entries(specs).slice(0, 2).map(([k, v]) => `${k}: ${v}`).join(' · ');
+        const macros = (protein && calories)
+          ? `${protein} · ${calories}`
+          : (protein || calories || specFallback || p.description || 'Freshly Prepared');
+        return {
+          id: p.id,
+          name: p.name,
+          price: Number(p.price) || 0,
+          macros,
+          sub_enabled: p.sub_enabled !== false,
+          sub_days: p.sub_days || state.store.default_sub_days || 30,
+          sub_discount_pct: p.sub_discount_pct ?? state.store.default_sub_discount ?? 10,
+          stock: p.stock,
+          bestseller: !!p.bestseller
+        };
+      })
+    });
+  });
+
+  if (built.length) {
+    MENU_DATA = built;
+    if (state.activeChapter >= MENU_DATA.length) state.activeChapter = 0;
   }
+}
 
-  $('catHeroAvatar').innerHTML = isAll
-    ? CAT_ICONS['All']
-    : (catObj?.image
-        ? `<img src="${esc(catObj.image)}" alt="${esc(catObj.name)}" class="w-full h-full object-cover" />`
-        : `<span class="text-3xl">${esc(catObj?.icon || CAT_ICONS[state.category] || '🍃')}</span>`);
+function triggerBookAnim(el, cls) {
+  el.classList.remove('anim-book-open', 'anim-page-next', 'anim-page-prev');
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
 
-  // Quick category switcher pills
-  const pillItems = [{ name: 'All', short_label: 'All Menu', icon: '✨' }, ...managed];
-  $('catSwitcherPills').innerHTML = pillItems.map(c => {
-    const active = state.category === c.name;
+function updateMenuBookEyebrow() {
+  const totalItems = MENU_DATA.reduce((sum, ch) => sum + ch.items.length, 0);
+  if ($('mbEyebrow')) $('mbEyebrow').textContent = `COMPLETE MENU • ${totalItems} ITEM${totalItems === 1 ? '' : 'S'}`;
+}
+
+function renderChapterChips() {
+  if (!$('mbChapterChips')) return;
+  $('mbChapterChips').innerHTML = MENU_DATA.map((ch, idx) => {
+    const active = state.bookOpen && state.activeChapter === idx;
+    const cls = active
+      ? 'bg-[#113D2B] text-[#F2C14E] border-[#113D2B] shadow-sm'
+      : 'bg-[#F4EDE1] text-[#113D2B] border-[#DFD2BC] hover:bg-[#ECE2D0]';
     return `
-      <button data-sw-cat="${esc(c.name)}" class="cat-sw-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 ${
-        active
-          ? 'nf-green text-white border-[#134632] shadow-sm'
-          : 'bg-white text-[#35493D] border-[#DFD2BC] hover:bg-[#F4ECE0]'
-      }">
-        ${c.image ? `<img src="${esc(c.image)}" class="w-4 h-4 rounded-full object-cover" />` : `<span>${esc(c.icon || '🍃')}</span>`}
-        <span>${esc(c.short_label || c.name.replace(/^Nutri\s+/i, ''))}</span>
+      <button type="button" data-ch-idx="${idx}"
+              class="mb-chip px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer ${cls}">
+        ${esc(ch.category)}
       </button>
     `;
   }).join('');
 
-  document.querySelectorAll('.cat-sw-pill').forEach(b => b.addEventListener('click', () => {
-    state.category = b.dataset.swCat;
-    renderCategoryView();
-  }));
-
-  document.querySelectorAll('.cat-filter-btn').forEach(b => {
-    b.className = b.dataset.cf === state.catFilter
-      ? 'cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold nf-green text-white'
-      : 'cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6EFE3] text-[#35493D] hover:bg-[#ECE1CE]';
+  $('mbChapterChips').querySelectorAll('.mb-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.chIdx);
+      const dir = !state.bookOpen ? 'open' : (idx >= state.activeChapter ? 'next' : 'prev');
+      openMenuBookChapter(idx, dir);
+    });
   });
-
-  renderCategoryProducts();
 }
 
-function renderCategoryProducts() {
-  const q = state.catSearch.trim().toLowerCase();
-  let list = state.products.filter(p => {
-    if (state.category !== 'All' && p.category !== state.category) return false;
-    if (state.catFilter === 'bestseller' && !p.bestseller) return false;
-    if (state.catFilter === 'monthly' && p.sub_enabled === false) return false;
-    if (q && !(p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q))) return false;
-    return true;
-  });
+function renderMenuBookSpread(animMode = 'open') {
+  if (!MENU_DATA.length) return;
+  const ch = MENU_DATA[state.activeChapter] || MENU_DATA[0];
+  const chLabel = `CHAPTER ${pad2(state.activeChapter + 1)} / ${pad2(MENU_DATA.length)}`;
 
-  if (state.catSort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
-  else if (state.catSort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
+  $('mbChapterImg').src = ch.photo;
+  $('mbChapterImg').alt = ch.category;
+  $('mbChapterMeta').textContent = chLabel;
+  $('mbChapterTitle').textContent = ch.category;
+  $('mbChapterMacros').textContent = ch.macroSummary;
 
-  $('catHeroCount').textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
+  if (!ch.items.length) {
+    $('mbDishList').innerHTML = `<div class="py-12 text-center text-sm text-[#5C6E63]">Fresh items coming soon in ${esc(ch.category)}.</div>`;
+  } else {
+    $('mbDishList').innerHTML = ch.items.map((item) => {
+      const days = item.sub_days || 30;
+      const pct = item.sub_discount_pct ?? 10;
+      const sub = calcSub(item.price, days, pct);
+      const outOfStock = item.stock !== null && item.stock !== undefined && Number(item.stock) <= 0;
+      const liveMatch = state.products.find(p => p.id === item.id || p.name.toLowerCase() === item.name.toLowerCase());
+      const orderId = liveMatch ? liveMatch.id : item.id;
 
-  const grid = $('catProductGrid');
-  if (!list.length) {
-    grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-[#E2D6C3] text-center py-12 px-4 text-sm text-[#5A6C61]">No items match this filter yet. Try switching filters or browsing another category.</div>`;
-    return;
+      return `
+        <div class="py-3.5 first:pt-1 last:pb-1">
+          <div class="flex items-baseline gap-2">
+            <span title="Pure Veg" aria-label="Vegetarian"
+                  class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-[3px] border-[1.5px] border-emerald-700 shrink-0 translate-y-[1px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-700"></span>
+            </span>
+            <span class="font-bold text-sm sm:text-[15px] text-[#113D2B] leading-snug">
+              ${esc(item.name)}${item.bestseller ? ` <span class="text-[10px] font-bold text-[#B8841E] align-middle">★</span>` : ''}
+            </span>
+            <span class="dotted-leader" aria-hidden="true"></span>
+            <span class="font-bold text-sm sm:text-[15px] text-[#113D2B] shrink-0 tabular-nums">
+              ${fmt(item.price)}
+            </span>
+          </div>
+
+          <div class="mt-1 pl-[22px] flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px] sm:text-xs">
+            <span class="text-[#6B7A71] font-medium">${esc(item.macros || '')}</span>
+            <div class="flex flex-wrap items-center gap-2 ml-auto">
+              ${item.sub_enabled !== false ? `<span class="text-[#154C36] font-semibold">${days}d Pass: ${fmt(sub.net)}</span>` : ''}
+              ${outOfStock ? `
+                <span class="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">Out of Stock</span>
+              ` : `
+                <button type="button" data-mb-add="${esc(orderId)}" data-mb-plan="single"
+                        class="mb-add-btn px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#113D2B] hover:bg-[#154C36] text-[#F2C14E] transition">
+                  + Add
+                </button>
+                ${item.sub_enabled !== false ? `
+                  <button type="button" data-mb-add="${esc(orderId)}" data-mb-plan="monthly"
+                          class="mb-add-btn px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F4EDE1] hover:bg-[#E7DAC6] text-[#113D2B] border border-[#DFD2BC] transition">
+                    + ${days}d
+                  </button>
+                ` : ''}
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    $('mbDishList').querySelectorAll('.mb-add-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.mbAdd;
+        const plan = btn.dataset.mbPlan || 'single';
+        const ex = state.cart.find(x => x.id === id && x.plan === plan);
+        if (ex) ex.qty = Math.min(30, ex.qty + 1);
+        else state.cart.push({ id, plan, qty: 1 });
+        saveCart();
+        showToast(plan === 'monthly' ? 'Added 30-Day Monthly Plan to cart!' : 'Added to cart!');
+      });
+    });
   }
-  grid.innerHTML = list.map(renderProductCard).join('');
-  bindProductCardEvents(grid);
+
+  const animCls = animMode === 'next' ? 'anim-page-next' : (animMode === 'prev' ? 'anim-page-prev' : 'anim-book-open');
+  triggerBookAnim($('mbSpread'), animCls);
+  renderChapterChips();
+}
+
+function openMenuBookChapter(idx = 0, animMode = 'open') {
+  if (!MENU_DATA.length) return;
+  state.activeChapter = (idx + MENU_DATA.length) % MENU_DATA.length;
+  const wasOpen = state.bookOpen;
+  state.bookOpen = true;
+  $('mbCover').classList.add('hidden');
+  $('mbSpread').classList.remove('hidden');
+  renderMenuBookSpread(wasOpen ? animMode : 'open');
+}
+
+function closeMenuBookCover(animate = true) {
+  state.bookOpen = false;
+  $('mbSpread').classList.add('hidden');
+  $('mbCover').classList.remove('hidden');
+  if (animate) triggerBookAnim($('mbCover'), 'anim-book-open');
+  renderChapterChips();
 }
 
 function renderOffers() {
@@ -1203,7 +1487,22 @@ async function loadProfile() {
 // --- EVENT LISTENERS ---
 $('brandHomeBtn').addEventListener('click', () => { state.category = 'All'; showView('home'); renderCategoryCircles(); });
 $('backToHomeBtn').addEventListener('click', () => showView('home'));
-$('catBackHomeBtn').addEventListener('click', () => { state.category = 'All'; showView('home'); renderCategoryCircles(); });
+$('mbBackHomeBtn').addEventListener('click', () => { state.category = 'All'; showView('home'); renderCategoryCircles(); });
+$('mbCover').addEventListener('click', () => openMenuBookChapter(state.activeChapter, 'open'));
+$('mbCover').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMenuBookChapter(state.activeChapter, 'open'); }
+});
+$('mbOpenBtn').addEventListener('click', (e) => { e.stopPropagation(); openMenuBookChapter(state.activeChapter, 'open'); });
+$('mbPrevBtn').addEventListener('click', () => openMenuBookChapter(state.activeChapter - 1, 'prev'));
+$('mbNextBtn').addEventListener('click', () => openMenuBookChapter(state.activeChapter + 1, 'next'));
+$('mbCloseBtn').addEventListener('click', () => closeMenuBookCover(true));
+document.addEventListener('keydown', (e) => {
+  if (state.view !== 'menubook' || !state.bookOpen) return;
+  if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight') openMenuBookChapter(state.activeChapter + 1, 'next');
+  else if (e.key === 'ArrowLeft') openMenuBookChapter(state.activeChapter - 1, 'prev');
+  else if (e.key === 'Escape') closeMenuBookCover(true);
+});
 $('topAuthBtn').addEventListener('click', () => {
   if (state.token && state.user) showView('account');
   else openAuthModal();
@@ -1223,18 +1522,7 @@ $('searchInput').addEventListener('input', (e) => {
   if (state.view === 'home') renderProducts();
 });
 
-// Category View filters & sort
-document.querySelectorAll('.cat-filter-btn').forEach(b => b.addEventListener('click', () => {
-  state.catFilter = b.dataset.cf;
-  document.querySelectorAll('.cat-filter-btn').forEach(x => {
-    x.className = x.dataset.cf === state.catFilter
-      ? 'cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold nf-green text-white'
-      : 'cat-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F6EFE3] text-[#35493D] hover:bg-[#ECE1CE]';
-  });
-  renderCategoryProducts();
-}));
-$('catSearchInput').addEventListener('input', (e) => { state.catSearch = e.target.value; renderCategoryProducts(); });
-$('catSortSelect').addEventListener('change', (e) => { state.catSort = e.target.value; renderCategoryProducts(); });
+// Menu Book handles chapter navigation directly
 
 // Cart & Floating Cart Bar
 $('cartOpenBtn').addEventListener('click', () => { renderCartDrawer(); $('cartOverlay').classList.remove('hidden'); });
@@ -1343,6 +1631,9 @@ $('logoutBtn').addEventListener('click', () => {
     state.products = data.products || [];
     state.store = { ...state.store, ...(data.store || {}) };
     applyBranding();
+    syncMenuDataFromLive();
+    updateMenuBookEyebrow();
+    renderChapterChips();
     $('menuLoading').classList.add('hidden');
     renderCategoryCircles();
     renderOffers();
